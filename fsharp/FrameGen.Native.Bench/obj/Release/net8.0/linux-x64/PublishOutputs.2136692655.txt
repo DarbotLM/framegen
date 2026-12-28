@@ -1,4 +1,0 @@
-/home/runner/work/framegen/framegen/fsharp/FrameGen.Native.Bench/bin/Release/net8.0/linux-x64/publish/FrameGen.Native.Bench
-/home/runner/work/framegen/framegen/fsharp/FrameGen.Native.Bench/bin/Release/net8.0/linux-x64/publish/FrameGen.Native.Bench.pdb
-/home/runner/work/framegen/framegen/fsharp/FrameGen.Native.Bench/bin/Release/net8.0/linux-x64/publish/FrameGen.Native.pdb
-/home/runner/work/framegen/framegen/fsharp/FrameGen.Native.Bench/bin/Release/net8.0/linux-x64/publish/FrameGen.Native.xml
