@@ -1,14 +1,14 @@
 {
-  "id": "artcraft-launcher",
-  "name": "ArtCraft Launcher",
+  "id": "framegen-launcher",
+  "name": "FrameGen Launcher",
   "mode": "perUser",
   "upgradeCode": "1AC08DBF-D4CF-4BA4-A81E-CAA5C1004974",
   "sources": [
-    "artcraft-launcher.wxs"
+    "framegen-launcher.wxs"
   ],
-  "icon": "assets/app-icon/artcraft-launcher.ico",
+  "icon": "assets/app-icon/framegen-launcher.ico",
   "localization": [
-    "artcraft-launcher.en-us.wxl"
+    "framegen-launcher.en-us.wxl"
   ],
   "extensions": [
     "UI",
@@ -16,38 +16,38 @@
   ],
   "payloads": [
     "NOTICE",
-    "artcraft-launcher.exe",
-    "artcraft-launcher-helper.exe",
+    "framegen-launcher.exe",
+    "framegen-launcher-helper.exe",
     "craft-ai-mcp.exe"
   ],
   "registry": [
     [
       "1",
-      "Software\\Learning Machines LLC\\ArtCraft Launcher",
+      "Software\\Learning Machines LLC\\FrameGen Launcher",
       "InstallDir",
       "[INSTALLFOLDER]"
     ],
     [
       "1",
-      "Software\\Learning Machines LLC\\ArtCraft Launcher",
+      "Software\\Learning Machines LLC\\FrameGen Launcher",
       "DesktopShortcutChoice",
       "[DESKTOPSHORTCUTCHOICE]"
     ],
     [
       "1",
-      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\artcraft-launcher.exe",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\framegen-launcher.exe",
       "",
-      "[#ArtCraftLauncherExe]"
+      "[#FrameGenLauncherExe]"
     ],
     [
       "1",
-      "Software\\Learning Machines LLC\\ArtCraft Launcher",
+      "Software\\Learning Machines LLC\\FrameGen Launcher",
       "StartMenuShortcut",
       "#1"
     ],
     [
       "1",
-      "Software\\Learning Machines LLC\\ArtCraft Launcher",
+      "Software\\Learning Machines LLC\\FrameGen Launcher",
       "DesktopShortcut",
       "#1"
     ]

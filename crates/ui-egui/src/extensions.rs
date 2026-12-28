@@ -1,9 +1,9 @@
 //! Read-only project discovery. All platform-specific transport belongs to the backend.
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
-use artcraft_launcher_core::extensions::{CatalogPage, CatalogReply, Listing, MARKETPLACE};
-use artcraft_launcher_core::protocol::Backend;
 use egui::Ui;
+use framegen_launcher_core::extensions::{CatalogPage, CatalogReply, Listing, MARKETPLACE};
+use framegen_launcher_core::protocol::Backend;
 
 use crate::i18n::fmt;
 use crate::theme::Tokens;

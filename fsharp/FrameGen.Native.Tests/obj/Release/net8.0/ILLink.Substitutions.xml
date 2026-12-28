@@ -1,0 +1,14 @@
+<linker>
+  <assembly fullname="FrameGen.Native.Tests">
+    <resource name="FSharpSignatureData.FrameGen.Native.Tests" action="remove"></resource>
+    <resource name="FSharpSignatureCompressedData.FrameGen.Native.Tests" action="remove"></resource>
+    <resource name="FSharpSignatureDataB.FrameGen.Native.Tests" action="remove"></resource>
+    <resource name="FSharpSignatureCompressedDataB.FrameGen.Native.Tests" action="remove"></resource>
+    <resource name="FSharpSignatureInfo.FrameGen.Native.Tests" action="remove"></resource>
+    <resource name="FSharpOptimizationData.FrameGen.Native.Tests" action="remove"></resource>
+    <resource name="FSharpOptimizationCompressedData.FrameGen.Native.Tests" action="remove"></resource>
+    <resource name="FSharpOptimizationDataB.FrameGen.Native.Tests" action="remove"></resource>
+    <resource name="FSharpOptimizationCompressedDataB.FrameGen.Native.Tests" action="remove"></resource>
+    <resource name="FSharpOptimizationInfo.FrameGen.Native.Tests" action="remove"></resource>
+  </assembly>
+</linker>

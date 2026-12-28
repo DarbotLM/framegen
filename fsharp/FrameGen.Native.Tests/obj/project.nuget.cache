@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "2oU0KRSzsck=",
+  "success": true,
+  "projectFilePath": "/home/runner/work/framegen/framegen/fsharp/FrameGen.Native.Tests/FrameGen.Native.Tests.fsproj",
+  "expectedPackageFiles": [
+    "/home/runner/.nuget/packages/fsharp.core/11.0.101/fsharp.core.11.0.101.nupkg.sha512"
+  ],
+  "logs": []
+}

@@ -11,8 +11,8 @@ use ed25519_dalek::{Signature, VerifyingKey, pkcs8::DecodePublicKey};
 use serde::Deserialize;
 use sha2::{Digest as _, Sha256};
 
-const CATALOG_URL: &str = "https://getartcraft.com/launcher-catalog.toml";
-const SIGNATURE_URL: &str = "https://getartcraft.com/launcher-catalog.toml.sig";
+const CATALOG_URL: &str = "https://getframegen.com/launcher-catalog.toml";
+const SIGNATURE_URL: &str = "https://getframegen.com/launcher-catalog.toml.sig";
 const PUBLIC_KEY_PEM: &str = include_str!("assets/launcher-catalog-public-key.pem");
 const MAX_CATALOG_BYTES: usize = 1 << 20;
 const MAX_SIGNATURE_BYTES: usize = 128;
@@ -110,7 +110,7 @@ fn build_agent() -> ureq::Agent {
         .https_only(true)
         .timeout_global(Some(Duration::from_secs(20)))
         .max_redirects(0)
-        .user_agent("ArtCraft-Launcher-Build/1.0")
+        .user_agent("FrameGen-Launcher-Build/1.0")
         .build();
     ureq::Agent::new_with_config(config)
 }
@@ -128,7 +128,7 @@ fn fetch_bytes(agent: &ureq::Agent, url: &str, max_bytes: usize) -> Result<Vec<u
 }
 
 fn cache_dir(out_dir: &Path) -> PathBuf {
-    if let Ok(explicit) = env::var("ARTCRAFT_CATALOG_CACHE_DIR")
+    if let Ok(explicit) = env::var("FRAMEGEN_CATALOG_CACHE_DIR")
         && !explicit.trim().is_empty()
     {
         return PathBuf::from(explicit);
@@ -140,7 +140,7 @@ fn cache_dir(out_dir: &Path) -> PathBuf {
             && let Some(profile_dir) = ancestor.parent()
             && let Some(target_dir) = profile_dir.parent()
         {
-            return target_dir.join("artcraft-catalog-cache");
+            return target_dir.join("framegen-catalog-cache");
         }
         ancestor = parent.to_path_buf();
     }
@@ -151,7 +151,7 @@ fn load_verified_catalog(agent: &ureq::Agent, cache: &Path, key: &VerifyingKey) 
     let cached_toml = cache.join("launcher-catalog.toml");
     let cached_sig = cache.join("launcher-catalog.toml.sig");
 
-    if let Ok(override_dir) = env::var("ARTCRAFT_CATALOG_DIR")
+    if let Ok(override_dir) = env::var("FRAMEGEN_CATALOG_DIR")
         && !override_dir.trim().is_empty()
     {
         let dir = PathBuf::from(override_dir);
@@ -196,7 +196,7 @@ fn load_verified_icon(agent: &ureq::Agent, cache: &Path, app: &App) -> Result<Ve
         return Ok(bytes);
     }
 
-    if let Ok(override_dir) = env::var("ARTCRAFT_CATALOG_DIR")
+    if let Ok(override_dir) = env::var("FRAMEGEN_CATALOG_DIR")
         && !override_dir.trim().is_empty()
     {
         let candidate = PathBuf::from(override_dir).join("launcher-app-icons").join(format!("{}-{}.png", app.id, app.icon_sha256));
@@ -224,7 +224,7 @@ fn load_verified_nightly_icon(agent: &ureq::Agent, cache: &Path, app: &App) -> R
     };
     if digest.len() != 64
         || !digest.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
-        || url != format!("https://getartcraft.com/launcher-nightly-icons/{}-{digest}.png", app.id)
+        || url != format!("https://getframegen.com/launcher-nightly-icons/{}-{digest}.png", app.id)
     {
         return Err(format!("invalid nightly icon metadata for {}", app.id).into());
     }
@@ -237,7 +237,7 @@ fn load_verified_nightly_icon(agent: &ureq::Agent, cache: &Path, app: &App) -> R
         return Ok(Some(bytes));
     }
 
-    if let Ok(override_dir) = env::var("ARTCRAFT_CATALOG_DIR")
+    if let Ok(override_dir) = env::var("FRAMEGEN_CATALOG_DIR")
         && !override_dir.trim().is_empty()
     {
         let candidate = PathBuf::from(override_dir).join("launcher-nightly-icons").join(format!("{}-{digest}.png", app.id));
@@ -250,7 +250,7 @@ fn load_verified_nightly_icon(agent: &ureq::Agent, cache: &Path, app: &App) -> R
             }
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
                 println!(
-                    "cargo:warning=Nightly icon not found in ARTCRAFT_CATALOG_DIR for {} ({}); falling back to static assets.",
+                    "cargo:warning=Nightly icon not found in FRAMEGEN_CATALOG_DIR for {} ({}); falling back to static assets.",
                     app.id,
                     candidate.display()
                 );
@@ -278,10 +278,10 @@ fn load_verified_nightly_icon(agent: &ureq::Agent, cache: &Path, app: &App) -> R
 
 fn main() -> Result<(), Box<dyn Error>> {
     println!("cargo:rerun-if-changed=assets/launcher-catalog-public-key.pem");
-    println!("cargo:rerun-if-env-changed=ARTCRAFT_CATALOG_DIR");
-    println!("cargo:rerun-if-env-changed=ARTCRAFT_CATALOG_CACHE_DIR");
+    println!("cargo:rerun-if-env-changed=FRAMEGEN_CATALOG_DIR");
+    println!("cargo:rerun-if-env-changed=FRAMEGEN_CATALOG_CACHE_DIR");
     // The override directory's catalog, signature and icons can change under an unchanged value.
-    if let Ok(override_dir) = env::var("ARTCRAFT_CATALOG_DIR")
+    if let Ok(override_dir) = env::var("FRAMEGEN_CATALOG_DIR")
         && !override_dir.trim().is_empty()
     {
         println!("cargo:rerun-if-changed={override_dir}");

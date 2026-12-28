@@ -1,9 +1,9 @@
 //! Modal dialogs: release notes, uninstall confirmation, settings.
 
 use crate::i18n::fmt;
-use artcraft_launcher_core::Os;
-use artcraft_launcher_core::protocol::{Command, WayBack};
 use egui::{RichText, vec2};
+use framegen_launcher_core::Os;
+use framegen_launcher_core::protocol::{Command, WayBack};
 
 use crate::app::{Dialog, Host, LauncherUi};
 use crate::theme::{self, Tokens};
@@ -80,7 +80,7 @@ impl LauncherUi {
             return;
         }
         if close || response.should_close() || self.nightly.consent_open {
-            self.dialog = if matches!(&dialog, Dialog::UnlockVersion { app, .. } if app == artcraft_launcher_core::catalog::LAUNCHER_ID) {
+            self.dialog = if matches!(&dialog, Dialog::UnlockVersion { app, .. } if app == framegen_launcher_core::catalog::LAUNCHER_ID) {
                 Some(Dialog::Settings)
             } else {
                 None
@@ -216,11 +216,11 @@ impl LauncherUi {
     /// Offers a new launcher version and returns whether the dialog should close. With self-update
     /// it queues `UpdateLauncher` and closes; otherwise it opens the platform download (or the
     /// release page) and closes. "Later" closes without doing either.
-    fn launcher_update_dialog(&mut self, ui: &mut egui::Ui, r: &artcraft_launcher_core::Release) -> bool {
+    fn launcher_update_dialog(&mut self, ui: &mut egui::Ui, r: &framegen_launcher_core::Release) -> bool {
         let t = Tokens::get(ui.ctx());
         ui.set_width(480.0f32.min(ui.ctx().content_rect().width() - 80.0));
-        let title = fmt(tl!("ArtCraft Launcher {version} is available."), &[("version", &r.version_label())]);
-        Self::title(ui, Some(crate::icons::artcraft_mark()), &title, "");
+        let title = fmt(tl!("FrameGen Launcher {version} is available."), &[("version", &r.version_label())]);
+        Self::title(ui, Some(crate::icons::framegen_mark()), &title, "");
         let message = if self.caps.self_update {
             tl!("A new version is available. Would you like to relaunch with the updated version?")
         } else {
@@ -267,14 +267,14 @@ impl LauncherUi {
         ui.set_width(420.0);
         Self::title(ui, crate::icons::app(id), &fmt(tl!("Uninstall {name}?"), &[("name", entry.app.name)]), "");
         let how = match entry.installed.as_ref().map(|i| i.source) {
-            Some(artcraft_launcher_core::InstallSource::MacApp) => tl!("The app will be moved to the Trash. Your documents and settings stay."),
-            Some(artcraft_launcher_core::InstallSource::Msi) => {
+            Some(framegen_launcher_core::InstallSource::MacApp) => tl!("The app will be moved to the Trash. Your documents and settings stay."),
+            Some(framegen_launcher_core::InstallSource::Msi) => {
                 tl!("Windows will remove it like any installed program. Your documents and settings stay.")
             }
             Some(
-                artcraft_launcher_core::InstallSource::Deb
-                | artcraft_launcher_core::InstallSource::Rpm
-                | artcraft_launcher_core::InstallSource::Pacman,
+                framegen_launcher_core::InstallSource::Deb
+                | framegen_launcher_core::InstallSource::Rpm
+                | framegen_launcher_core::InstallSource::Pacman,
             ) => tl!("Your system's package manager will remove it, and may ask for your password. Your documents and settings stay."),
             _ => tl!("The app will be removed. Your documents and settings stay."),
         };
@@ -300,14 +300,14 @@ impl LauncherUi {
     /// should close. It says what happens in which order, that a failed install keeps the old
     /// copy, and where the app's settings are afterwards: they are not moved. `SwitchFormat` is
     /// queued only on confirmation, and only while the switch is still on offer.
-    fn switch_format_dialog(&mut self, ui: &mut egui::Ui, id: &str, to: artcraft_launcher_core::PackageKind) -> bool {
-        use artcraft_launcher_core::PackageKind;
+    fn switch_format_dialog(&mut self, ui: &mut egui::Ui, id: &str, to: framegen_launcher_core::PackageKind) -> bool {
+        use framegen_launcher_core::PackageKind;
         let Some(entry) = self.entry_arc(id) else { return true };
         // A check or a settings change since the menu was opened can take the offer away.
         let Some(switch) = self.format_switch(&entry).filter(|switch| switch.to == to) else { return true };
         let t = Tokens::get(ui.ctx());
         ui.set_width(440.0f32.min(ui.ctx().content_rect().width() - 80.0));
-        let version = entry.release().map(artcraft_launcher_core::Release::version_label).unwrap_or_default();
+        let version = entry.release().map(framegen_launcher_core::Release::version_label).unwrap_or_default();
         let flatpak = match switch.from {
             PackageKind::Flatpak => entry.installed.as_ref().and_then(|installed| installed.package.clone()).unwrap_or_else(|| entry.app.bundle_id()),
             _ => entry.app.bundle_id(),
@@ -368,7 +368,7 @@ impl LauncherUi {
         let label = ui.label(tl!("Flags added each time the app is opened"));
         ui.add(egui::TextEdit::singleline(flags).id_salt("launch_flags").hint_text("--flag \"…\"").desired_width(f32::INFINITY))
             .labelled_by(label.id);
-        let split = artcraft_launcher_core::args::split(flags);
+        let split = framegen_launcher_core::args::split(flags);
         let (note, color) = match split {
             Ok(_) => (tl!("Separate flags with spaces. Quote a value that has spaces in it."), t.muted),
             Err(_) => (tl!("A quote isn't closed."), t.bad),
@@ -429,7 +429,7 @@ impl LauncherUi {
     fn go_back_fallback_dialog(&mut self, ui: &mut egui::Ui, id: &str, installed: &str, chosen: &str, fallback: &WayBack) -> bool {
         let Some(app) = self.entry(id).map(|e| e.app) else { return true };
         let t = Tokens::get(ui.ctx());
-        let shown = |tag: &str| artcraft_launcher_core::version::parse(tag).map_or_else(|| tag.to_string(), |v| v.to_string());
+        let shown = |tag: &str| framegen_launcher_core::version::parse(tag).map_or_else(|| tag.to_string(), |v| v.to_string());
         ui.set_width(440.0f32.min(ui.ctx().content_rect().width() - 80.0));
         Self::title(ui, crate::icons::app(id), &fmt(tl!("Go back to {version}?"), &[("version", &shown(chosen))]), "");
         let text = match fallback {

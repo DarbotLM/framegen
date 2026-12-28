@@ -1,9 +1,9 @@
-//! The header's bell: ArtCraft's announcements from the release feed, out of the way until the
+//! The header's bell: FrameGen's announcements from the release feed, out of the way until the
 //! user looks. A mark on the bell says some are unread; opening it marks them all read.
 //! Nothing here opens by itself, makes a sound or raises a system notification.
 
-use artcraft_launcher_core::notices::Notice;
 use egui::{Rect, RichText, Ui, vec2};
+use framegen_launcher_core::notices::Notice;
 
 use crate::app::LauncherUi;
 use crate::i18n::tn;
@@ -171,10 +171,10 @@ fn unread_mark(ui: &Ui, cell: Rect) {
 
 #[cfg(test)]
 mod tests {
-    use artcraft_launcher_core::notices::Notice;
-    use artcraft_launcher_core::protocol::{Backend, Capabilities, Command, Event};
     use egui_kittest::Harness;
     use egui_kittest::kittest::Queryable;
+    use framegen_launcher_core::notices::Notice;
+    use framegen_launcher_core::protocol::{Backend, Capabilities, Command, Event};
 
     use crate::app::LauncherUi;
     use crate::settings::Settings;
@@ -188,7 +188,7 @@ mod tests {
         fn capabilities(&self) -> Capabilities {
             Capabilities { manage_apps: false, reveal_label: "Show", self_update: false, desktop_shortcuts: false }
         }
-        fn platform(&self) -> Option<artcraft_launcher_core::Platform> {
+        fn platform(&self) -> Option<framegen_launcher_core::Platform> {
             None
         }
         fn now(&self) -> i64 {

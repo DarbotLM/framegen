@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use artcraft_launcher_core::PackageKind;
+use framegen_launcher_core::PackageKind;
 use serde::{Deserialize, Serialize};
 
 use crate::i18n::t;
@@ -99,7 +99,7 @@ impl CheckEvery {
         }
     }
 
-    /// How often to look. Checks ask ArtCraft's release feed (one cheap request; GitHub only as a
+    /// How often to look. Checks ask FrameGen's release feed (one cheap request; GitHub only as a
     /// fallback), so automatic checks run every twelve minutes to reduce GitHub API traffic.
     pub fn seconds(self) -> Option<i64> {
         match self {
@@ -112,7 +112,7 @@ impl CheckEvery {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
-    pub install_locations: artcraft_launcher_core::protocol::InstallLocations,
+    pub install_locations: framegen_launcher_core::protocol::InstallLocations,
     pub view: ViewMode,
     pub icon_size: IconSize,
     pub compact_density: bool,
@@ -136,7 +136,7 @@ pub struct Settings {
     pub update_look: crate::update_look::UpdateLook,
     /// The light mode's own, where it has one (`ThemeLayout::update_light`).
     pub update_light: Option<crate::update_look::UpdateLook>,
-    /// How the ArtCraft logo is drawn in the header.
+    /// How the FrameGen logo is drawn in the header.
     pub logo: crate::brand::LogoStyle,
     pub text_scale_pct: Option<u16>,
     /// Also show a custom app icon on the person's own desktop and menu shortcuts to the app.
@@ -209,8 +209,8 @@ pub struct Settings {
     /// Explicit one-time consent for independent nightly copies. Disabling never removes data.
     pub nightly_enabled: bool,
     /// Version track per app. Missing entries follow stable releases.
-    pub versions: BTreeMap<String, artcraft_launcher_core::protocol::VersionTrack>,
-    pub launcher_version: artcraft_launcher_core::protocol::VersionTrack,
+    pub versions: BTreeMap<String, framegen_launcher_core::protocol::VersionTrack>,
+    pub launcher_version: framegen_launcher_core::protocol::VersionTrack,
     /// Downloads that may run at once (1 to 4; 0 for no limit).
     pub simultaneous_downloads: u8,
     /// Linux: the package format to prefer for new installs (empty: the system's own).
@@ -249,7 +249,7 @@ pub struct Settings {
     /// pinned apps have theirs at the top (Settings > Appearance). Off: one list, installed or not.
     pub group_not_installed: bool,
     /// Extra command-line flags each app is opened with (catalog id → the text as typed, split
-    /// by [`args::split`](artcraft_launcher_core::args::split) at launch).
+    /// by [`args::split`](framegen_launcher_core::args::split) at launch).
     pub launch_flags: BTreeMap<String, String>,
     /// The Fonts page's sample text and size.
     pub fonts: FontSettings,
@@ -313,10 +313,10 @@ impl Settings {
             self.filter = Filter::All;
         }
         self.versions.retain(|id, track| {
-            artcraft_launcher_core::CraftApp::by_id(id).is_none_or(|app| artcraft_launcher_core::release::ordinary_track_allowed(app, track))
+            framegen_launcher_core::CraftApp::by_id(id).is_none_or(|app| framegen_launcher_core::release::ordinary_track_allowed(app, track))
         });
-        if !artcraft_launcher_core::release::ordinary_track_allowed(&artcraft_launcher_core::catalog::LAUNCHER, &self.launcher_version) {
-            self.launcher_version = artcraft_launcher_core::protocol::VersionTrack::Stable;
+        if !framegen_launcher_core::release::ordinary_track_allowed(&framegen_launcher_core::catalog::LAUNCHER, &self.launcher_version) {
+            self.launcher_version = framegen_launcher_core::protocol::VersionTrack::Stable;
         }
     }
 
@@ -588,7 +588,7 @@ mod tests {
     }
     #[test]
     fn shared_selection_saved_tracks_migrate_only_separate_channel_apps() {
-        use artcraft_launcher_core::protocol::VersionTrack;
+        use framegen_launcher_core::protocol::VersionTrack;
         for photo in [VersionTrack::Nightly, VersionTrack::Pinned("v1.0.0-dev.nightly.1".into())] {
             for legacy in [VersionTrack::Nightly, VersionTrack::Pinned("v1.0.0-dev.nightly.1".into())] {
                 let mut original = Settings { nightly_enabled: false, prereleases: true, launcher_version: legacy.clone(), ..Default::default() };

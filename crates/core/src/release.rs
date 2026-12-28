@@ -1192,7 +1192,7 @@ mod tests {
             " 1.2.3-nightly",
             "1.2.3-nightly ",
             "V1.2.3-nightly",
-            "artcraft-v1.2.3-nightly",
+            "framegen-v1.2.3-nightly",
             "v1.2-nightly",
             "v01.2.3-nightly",
             "v1.2.3-Nightly",

@@ -39,19 +39,19 @@ impl ThemeChoice {
 pub enum Palette {
     /// The launcher design system palette.
     #[default]
-    ArtCraft,
-    /// The colours before the design system, matching getartcraft.com ([`crate::theme_legacy`]).
+    FrameGen,
+    /// The colours before the design system, matching getframegen.com ([`crate::theme_legacy`]).
     Legacy,
 }
 
 impl Palette {
-    pub const ALL: [Self; 2] = [Self::ArtCraft, Self::Legacy];
+    pub const ALL: [Self; 2] = [Self::FrameGen, Self::Legacy];
 
     /// The name in the Theme picker: the names of the two card styles (`CardLook::label`), which
     /// these themes bring. The identifiers keep the names the themes had first, as saved settings do.
     pub fn label(self) -> &'static str {
         match self {
-            Self::ArtCraft => crate::i18n::t("Modern"),
+            Self::FrameGen => crate::i18n::t("Modern"),
             Self::Legacy => crate::i18n::t("Classic"),
         }
     }
@@ -186,7 +186,7 @@ impl Tokens {
     /// Keep light and dark values for each token together so the palettes stay in sync.
     const fn for_appearance(dark: bool) -> Self {
         Self {
-            palette: Palette::ArtCraft,
+            palette: Palette::FrameGen,
             dark,
             shape: crate::theme_shape::Shape::SQUARE,
             bg: appearance_color(dark, 0x0d0e11, 0xf5f6f8),
@@ -250,7 +250,7 @@ impl Tokens {
     /// The tokens of `palette` in the dark or light appearance.
     pub const fn of(palette: Palette, dark: bool) -> Self {
         match palette {
-            Palette::ArtCraft => Self::for_appearance(dark),
+            Palette::FrameGen => Self::for_appearance(dark),
             Palette::Legacy => crate::theme_legacy::tokens(dark),
         }
     }
@@ -295,7 +295,7 @@ impl Tokens {
 
     /// An app's text colour (`--app-ink`): readable on this appearance's background, and on cards
     /// picked far from it.
-    pub fn app_ink(&self, app: &artcraft_launcher_core::CraftApp) -> Color32 {
+    pub fn app_ink(&self, app: &framegen_launcher_core::CraftApp) -> Color32 {
         let ink = rgb(if self.dark { app.ink_dark } else { app.ink_light });
         if self.apart { crate::theme_map::readable(ink, self.surface) } else { ink }
     }
@@ -420,10 +420,10 @@ pub(crate) fn with_readable_text<R>(ctx: &egui::Context, draw: impl FnOnce() -> 
     drawn
 }
 
-/// Applies both appearances of the ArtCraft palette (egui switches between them with the theme
+/// Applies both appearances of the FrameGen palette (egui switches between them with the theme
 /// preference).
 pub fn apply(ctx: &egui::Context, choice: ThemeChoice) {
-    apply_palette(ctx, choice, Palette::ArtCraft);
+    apply_palette(ctx, choice, Palette::FrameGen);
 }
 
 /// Applies both appearances of the launcher's own `palette`; [`Tokens::get`] reads it from then on.
@@ -539,15 +539,15 @@ mod tests {
         }
     }
 
-    /// Widgets read the palette that was applied, in either appearance, not always ArtCraft.
+    /// Widgets read the palette that was applied, in either appearance, not always FrameGen.
     #[test]
     fn widgets_draw_with_the_applied_palette() {
         for choice in [ThemeChoice::Dark, ThemeChoice::Light] {
             let ctx = egui::Context::default();
             apply_palette(&ctx, choice, Palette::Legacy);
             let legacy = Tokens::get(&ctx);
-            apply_palette(&ctx, choice, Palette::ArtCraft);
-            assert_ne!(legacy, Tokens::get(&ctx), "{choice:?}: Legacy draws like ArtCraft");
+            apply_palette(&ctx, choice, Palette::FrameGen);
+            assert_ne!(legacy, Tokens::get(&ctx), "{choice:?}: Legacy draws like FrameGen");
             assert_eq!(legacy.dark, choice == ThemeChoice::Dark, "Legacy follows the mode");
         }
     }

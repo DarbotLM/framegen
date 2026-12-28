@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=FrameGen Launcher
+GenericName=App Launcher
+Comment=Install, update and launch the Craft App Suite
+Exec=framegen-launcher
+TryExec=framegen-launcher
+Icon=ai.storyteller.framegen-launcher
+Terminal=false
+StartupNotify=true
+StartupWMClass=ai.storyteller.framegen-launcher
+Categories=Utility;PackageManager;
+Keywords=framegen;craft;launcher;installer;updater;photocraft;filmcraft;apps;

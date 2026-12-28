@@ -11,7 +11,7 @@
 
 use std::path::Path;
 
-use artcraft_launcher_core::CraftApp;
+use framegen_launcher_core::CraftApp;
 
 /// Held by whoever reads a menu entry and then writes or removes it: an install, an update or a
 /// move writing a new `Exec=`, and the icon setting writing a new `Icon=`. Without it, text one
@@ -22,15 +22,15 @@ pub(crate) fn writing() -> std::sync::MutexGuard<'static, ()> {
 }
 
 /// The key that marks an entry as written by the launcher.
-pub const MARKER: &str = "X-ArtCraft-Launcher=true";
+pub const MARKER: &str = "X-FrameGen-Launcher=true";
 
 /// The menu categories and the window class each app's own `.desktop` file declares.
 pub fn meta(app: &CraftApp) -> (&'static str, Option<&'static str>) {
-    if let Some(meta) = artcraft_launcher_core::hosted_catalog::metadata(app.id) {
+    if let Some(meta) = framegen_launcher_core::hosted_catalog::metadata(app.id) {
         return (meta.desktop_categories.as_str(), Some(meta.startup_wm_class.as_str()));
     }
     match app.id {
-        "artcraft" => ("Graphics;AudioVideo;2DGraphics;", Some("artcraft")),
+        "framegen" => ("Graphics;AudioVideo;2DGraphics;", Some("framegen")),
         "photocraft" => ("Graphics;2DGraphics;RasterGraphics;Photography;", Some("photocraft")),
         "pdfcraft" => ("Office;Viewer;", Some("pdfcraft")),
         "lightcraft" => ("Graphics;2DGraphics;RasterGraphics;Photography;", None),
@@ -164,7 +164,7 @@ mod tests {
             "[Desktop Entry]\nType=Application\nName=PhotoCraft\nComment={}\n\
              Exec=\"/home/ana/Applications/photocraft-0.6.0-linux-x86_64.AppImage\" %F\n\
              Icon=ai.storyteller.photocraft\nTerminal=false\nCategories=Graphics;2DGraphics;RasterGraphics;Photography;\n\
-             StartupWMClass=photocraft\nX-ArtCraft-Launcher=true\n",
+             StartupWMClass=photocraft\nX-FrameGen-Launcher=true\n",
             app("photocraft").tagline
         );
         assert_eq!(text, expected);
@@ -182,7 +182,7 @@ mod tests {
         assert_eq!(exec_quote(Path::new(r"/a\b/100%.AppImage")).unwrap(), r#""/a\\\\b/100%%.AppImage""#);
         assert_eq!(exec_quote(Path::new("/a/line\nbreak.AppImage")), None);
         // The spec forbids `=` in the executable name or path, even quoted.
-        assert_eq!(exec_quote(Path::new("/opt/artcraft=beta/app")), None);
+        assert_eq!(exec_quote(Path::new("/opt/framegen=beta/app")), None);
         assert!(render(app("photocraft"), Path::new("/a/line\nbreak.AppImage"), true).is_none());
     }
 

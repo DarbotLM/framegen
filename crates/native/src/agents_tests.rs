@@ -1,19 +1,19 @@
 use serde_json::{Value, json};
 
-use artcraft_launcher_core::InstallSource;
+use framegen_launcher_core::InstallSource;
 
 use super::*;
 
 fn app(id: &str) -> &'static CraftApp {
-    artcraft_launcher_core::SUITE.iter().find(|app| app.id == id).unwrap()
+    framegen_launcher_core::SUITE.iter().find(|app| app.id == id).unwrap()
 }
 
 fn read(p: &Path) -> Value {
     serde_json::from_slice(&std::fs::read(p).unwrap()).unwrap()
 }
 
-fn detected_copy(location: &Path, source: InstallSource) -> artcraft_launcher_core::Installed {
-    artcraft_launcher_core::Installed {
+fn detected_copy(location: &Path, source: InstallSource) -> framegen_launcher_core::Installed {
+    framegen_launcher_core::Installed {
         version: None,
         source,
         location: location.to_str().unwrap().into(),
@@ -92,7 +92,7 @@ fn an_app_left_out_of_the_list_is_still_remembered_as_found() {
 #[cfg(target_os = "linux")]
 #[test]
 fn flatpak_apps_use_the_bundled_cli_in_the_detected_installation() {
-    use artcraft_launcher_core::{InstallSource, Installed};
+    use framegen_launcher_core::{InstallSource, Installed};
     use std::os::unix::fs::PermissionsExt;
 
     let dir = tempfile::tempdir().unwrap();
@@ -160,7 +160,7 @@ fi
 fn flatpak_launches_read_the_live_registry_without_write_access() {
     let temp = tempfile::tempdir().unwrap();
     let config = temp.path().join("XDG config");
-    let dir = config.join("ArtCraft/mcp");
+    let dir = config.join("FrameGen/mcp");
     let args = flatpak_consent_args(&config, &dir, None).unwrap();
     let canonical = dir.canonicalize().unwrap();
     let path = canonical.to_str().unwrap();
@@ -178,7 +178,7 @@ fn flatpak_launches_read_the_live_registry_without_write_access() {
 fn flatpak_agent_args_preserve_ordinary_feature_overrides() {
     let temp = tempfile::tempdir().unwrap();
     let config = temp.path();
-    let dir = config.join("ArtCraft/mcp");
+    let dir = config.join("FrameGen/mcp");
     let models = craft_flags::AI_MODELS.id;
     let mcp = craft_flags::AI_MCP.id;
     let prefix = format!("--env={}=", craft_flags::ENV);
@@ -197,7 +197,7 @@ fn flatpak_agent_args_preserve_ordinary_feature_overrides() {
 fn flatpak_does_not_share_an_overridden_registry() {
     let temp = tempfile::tempdir().unwrap();
     let config = temp.path().join("config");
-    let dir = temp.path().join("other/ArtCraft/mcp");
+    let dir = temp.path().join("other/FrameGen/mcp");
     assert!(flatpak_consent_args(&config, &dir, None).is_none());
     assert!(flatpak_registry_args(&config, &dir, None).unwrap_err().contains(DIR_ENV));
     assert!(!dir.exists(), "the override is left alone");
@@ -208,7 +208,7 @@ fn flatpak_does_not_share_an_overridden_registry() {
 fn flatpak_does_not_follow_symlinks_below_the_config_root() {
     use std::os::unix::fs::symlink;
 
-    for component in ["ArtCraft", "ArtCraft/mcp"] {
+    for component in ["FrameGen", "FrameGen/mcp"] {
         let temp = tempfile::tempdir().unwrap();
         let config = temp.path().join("config");
         let outside = temp.path().join("outside");
@@ -217,7 +217,7 @@ fn flatpak_does_not_follow_symlinks_below_the_config_root() {
         std::fs::create_dir(&outside).unwrap();
         symlink(&outside, &link).unwrap();
 
-        let result = flatpak_registry_args(&config, &config.join("ArtCraft/mcp"), None);
+        let result = flatpak_registry_args(&config, &config.join("FrameGen/mcp"), None);
         assert_eq!(result, Err(FLATPAK_REGISTRY_SETUP_FAILED), "{component} points outside the registry");
         assert_eq!(std::fs::read_dir(outside).unwrap().count(), 0, "the target is left alone");
     }
@@ -234,8 +234,8 @@ fn flatpak_can_share_the_registry_under_a_relocated_config_root() {
     std::fs::create_dir(&target).unwrap();
     symlink(&target, &config).unwrap();
 
-    let args = flatpak_consent_args(&config, &config.join("ArtCraft/mcp"), None).unwrap();
-    let registry = target.join("ArtCraft/mcp").canonicalize().unwrap();
+    let args = flatpak_consent_args(&config, &config.join("FrameGen/mcp"), None).unwrap();
+    let registry = target.join("FrameGen/mcp").canonicalize().unwrap();
     assert!(args.contains(&format!("--filesystem={}:ro", registry.display())));
 }
 
@@ -354,14 +354,14 @@ fn unregister_leaves_a_file_without_our_entry_untouched() {
     assert_eq!(std::fs::read_to_string(&p).unwrap(), text);
 }
 
-/// A person's own `ArtCraft` entry (another command, other arguments, its own environment) is
+/// A person's own `FrameGen` entry (another command, other arguments, its own environment) is
 /// never replaced by Add, and neither Remove nor turning agents off deletes it.
 #[test]
-fn an_artcraft_entry_the_launcher_did_not_write_is_kept() {
+fn an_framegen_entry_the_launcher_did_not_write_is_kept() {
     let dir = tempfile::tempdir().unwrap();
     let gw = dir.path().join(format!("craft-ai-mcp{}", std::env::consts::EXE_SUFFIX));
     let theirs = [
-        json!({"command": "node", "args": ["my-artcraft.js"]}),
+        json!({"command": "node", "args": ["my-framegen.js"]}),
         json!({"url": "http://localhost:9000/mcp"}),
         json!({"command": gw.to_string_lossy(), "args": ["--stdio", "--verbose"]}),
         json!({"command": gw.to_string_lossy(), "args": ["--stdio"], "env": {"TOKEN": "x"}}),

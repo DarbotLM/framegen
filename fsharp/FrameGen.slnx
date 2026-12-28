@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="FrameGen.Native/FrameGen.Native.fsproj" />
+  <Project Path="FrameGen.Native.Bench/FrameGen.Native.Bench.fsproj" />
+  <Project Path="FrameGen.Native.Tests/FrameGen.Native.Tests.fsproj" />
+</Solution>

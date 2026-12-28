@@ -1,8 +1,8 @@
 //! Tests for the Extensions page: catalog loading, the tabs and the project links.
 use super::*;
-use artcraft_launcher_core::extensions::{Listing, Publisher};
-use artcraft_launcher_core::protocol::{Capabilities, Command, Event};
 use egui_kittest::kittest::Queryable;
+use framegen_launcher_core::extensions::{Listing, Publisher};
+use framegen_launcher_core::protocol::{Capabilities, Command, Event};
 
 struct NoBackend;
 impl Backend for NoBackend {
@@ -13,7 +13,7 @@ impl Backend for NoBackend {
     fn capabilities(&self) -> Capabilities {
         Capabilities { manage_apps: false, reveal_label: "Show", self_update: false, desktop_shortcuts: false }
     }
-    fn platform(&self) -> Option<artcraft_launcher_core::Platform> {
+    fn platform(&self) -> Option<framegen_launcher_core::Platform> {
         None
     }
     fn now(&self) -> i64 {
@@ -46,7 +46,7 @@ impl Backend for Paged {
     fn capabilities(&self) -> Capabilities {
         Capabilities { manage_apps: false, reveal_label: "Show", self_update: false, desktop_shortcuts: false }
     }
-    fn platform(&self) -> Option<artcraft_launcher_core::Platform> {
+    fn platform(&self) -> Option<framegen_launcher_core::Platform> {
         None
     }
     fn now(&self) -> i64 {
@@ -95,7 +95,7 @@ impl Backend for Saved {
     fn capabilities(&self) -> Capabilities {
         Capabilities { manage_apps: false, reveal_label: "Show", self_update: false, desktop_shortcuts: false }
     }
-    fn platform(&self) -> Option<artcraft_launcher_core::Platform> {
+    fn platform(&self) -> Option<framegen_launcher_core::Platform> {
         None
     }
     fn now(&self) -> i64 {
@@ -482,10 +482,10 @@ fn the_details_dialog_fits_a_small_window_and_keeps_its_footer_in_sight() {
 
 #[test]
 fn a_craft_app_has_one_tile_however_listings_spell_its_name_and_it_shows_them_all() {
-    let app = &artcraft_launcher_core::SUITE[0];
+    let app = &framegen_launcher_core::SUITE[0];
     let works_with = |name: &str, host: String| {
         let mut listing = listing(name, &name.to_lowercase());
-        listing.compatibility = vec![artcraft_launcher_core::extensions::Compatibility { host }];
+        listing.compatibility = vec![framegen_launcher_core::extensions::Compatibility { host }];
         listing
     };
     let (lower, upper) = (app.name.to_lowercase(), app.name.to_uppercase());
@@ -514,7 +514,7 @@ fn empty_and_filtered_search_match_by_name_publisher_and_host() {
     alpha.namespace.display_name = "North Studio".into();
     let mut beta = listing("Beta Tone", "beta");
     beta.namespace.display_name = "Prism Lab".into();
-    beta.compatibility = vec![artcraft_launcher_core::extensions::Compatibility { host: "PhotoCraft".into() }];
+    beta.compatibility = vec![framegen_launcher_core::extensions::Compatibility { host: "PhotoCraft".into() }];
     let mut gamma = listing("Gamma Curve", "gamma");
     gamma.namespace.display_name = "South Works".into();
     let items = vec![alpha, beta, gamma];

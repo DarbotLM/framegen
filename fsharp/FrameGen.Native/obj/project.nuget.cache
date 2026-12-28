@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "3r7NhLWO6hY=",
+  "success": true,
+  "projectFilePath": "/home/runner/work/framegen/framegen/fsharp/FrameGen.Native/FrameGen.Native.fsproj",
+  "expectedPackageFiles": [
+    "/home/runner/.nuget/packages/fsharp.core/11.0.101/fsharp.core.11.0.101.nupkg.sha512",
+    "/home/runner/.nuget/packages/microsoft.net.illink.tasks/8.0.34/microsoft.net.illink.tasks.8.0.34.nupkg.sha512"
+  ],
+  "logs": []
+}

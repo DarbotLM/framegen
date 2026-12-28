@@ -1,6 +1,6 @@
-# Notices come only from a signed file on getartcraft.com
+# Notices come only from a signed file on getframegen.com
 
-Announcements and alerts are text that every launcher puts on the user's screen, an alert in a dialog they must acknowledge, so the launcher shows them only from `launcher-announcements.toml` on getartcraft.com, signed with the same Ed25519 key as the hosted catalog and checked against the key built into the launcher. The storyteller release feed's `important_notices`, which the launcher read before, carried them unsigned behind HTTPS alone, and its app renames are no longer turned into announcements; renames are announced in the signed file when wanted.
+Announcements and alerts are text that every launcher puts on the user's screen, an alert in a dialog they must acknowledge, so the launcher shows them only from `launcher-announcements.toml` on getframegen.com, signed with the same Ed25519 key as the hosted catalog and checked against the key built into the launcher. The storyteller release feed's `important_notices`, which the launcher read before, carried them unsigned behind HTTPS alone, and its app renames are no longer turned into announcements; renames are announced in the signed file when wanted.
 
 ## Considered options
 

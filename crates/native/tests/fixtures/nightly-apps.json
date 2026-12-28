@@ -65,10 +65,10 @@
         }
       ]
     },
-    "artcraft": {
+    "framegen": {
       "default_branch": "main",
       "note": "Public Studio uses custom OS publish workflows, not the shared Rust release caller; adapter remains separate/unimplemented.",
-      "repository": "storytold/artcraft",
+      "repository": "DarbotLM/framegen",
       "targets": []
     },
     "cadcraft": {
@@ -204,7 +204,7 @@
     "craft-launcher": {
       "default_branch": "main",
       "note": "No source-vetted isolated package/profile adapter yet; build artifacts are not Launcher-installable.",
-      "repository": "storytold/craft-launcher",
+      "repository": "DarbotLM/framegen",
       "targets": []
     },
     "deckcraft": {

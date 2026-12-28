@@ -72,12 +72,12 @@ pub(crate) struct Framework {
 
 impl Framework {
     pub(crate) fn new() -> Framework {
-        let app = AppInfo { id: "artcraft-launcher", name: "ArtCraft Launcher", version: env!("CARGO_PKG_VERSION") };
+        let app = AppInfo { id: "framegen-launcher", name: "FrameGen Launcher", version: env!("CARGO_PKG_VERSION") };
         // Only the languages the panel has words for: a launcher language without a row set shows the panel in English.
         let (i18n, _) = I18n::new(CATALOGS, &["ja"]);
         let i18n = Arc::new(i18n);
         let host = Host::builder(app).settings(Arc::new(MemorySections::default())).i18n(Arc::clone(&i18n)).lang(Lang::EN).build();
-        let own = crate::theme_suite::own_theme(Palette::ArtCraft).cloned().map(Arc::new);
+        let own = crate::theme_suite::own_theme(Palette::FrameGen).cloned().map(Arc::new);
         Framework { host: Arc::new(host), i18n, themes: [own.clone(), own], contrast: craft_theme::Contrast::Standard, zoom: None }
     }
 
