@@ -201,7 +201,7 @@ impl LauncherUi {
                 let nightly = if nightly_on { "on" } else { "off" };
                 let language = &self.settings.language;
                 ui.ctx().copy_text(format!(
-                    "ArtCraft Launcher {version}\nPlatform: {platform}\nUI engine: {engine}\nNightly builds: {nightly}\nLanguage: {language}\n"
+                    "FrameGen Launcher {version}\nPlatform: {platform}\nUI engine: {engine}\nNightly builds: {nightly}\nLanguage: {language}\n"
                 ));
                 copied = true;
             }
@@ -286,15 +286,15 @@ mod tests {
 
     /// A backend with nothing to report: the card under test asks it for the platform only.
     struct Quiet;
-    impl artcraft_launcher_core::protocol::Backend for Quiet {
-        fn send(&mut self, _command: artcraft_launcher_core::protocol::Command) {}
-        fn poll(&mut self) -> Vec<artcraft_launcher_core::protocol::Event> {
+    impl framegen_launcher_core::protocol::Backend for Quiet {
+        fn send(&mut self, _command: framegen_launcher_core::protocol::Command) {}
+        fn poll(&mut self) -> Vec<framegen_launcher_core::protocol::Event> {
             Vec::new()
         }
-        fn capabilities(&self) -> artcraft_launcher_core::protocol::Capabilities {
-            artcraft_launcher_core::protocol::Capabilities { manage_apps: false, reveal_label: "Show", self_update: false, desktop_shortcuts: false }
+        fn capabilities(&self) -> framegen_launcher_core::protocol::Capabilities {
+            framegen_launcher_core::protocol::Capabilities { manage_apps: false, reveal_label: "Show", self_update: false, desktop_shortcuts: false }
         }
-        fn platform(&self) -> Option<artcraft_launcher_core::Platform> {
+        fn platform(&self) -> Option<framegen_launcher_core::Platform> {
             None
         }
         fn now(&self) -> i64 {

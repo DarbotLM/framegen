@@ -11,11 +11,11 @@
 //! - Uninstall is last, set apart, and marked by more than colour (its own place and the "…"
 //!   that says it asks first).
 
-use artcraft_launcher_core::PackageKind;
-use artcraft_launcher_core::format_switch::FormatSwitch;
-use artcraft_launcher_core::protocol::{Command, VersionTrack};
-use artcraft_launcher_core::status::AppStatus;
 use egui::{RichText, Ui};
+use framegen_launcher_core::PackageKind;
+use framegen_launcher_core::format_switch::FormatSwitch;
+use framegen_launcher_core::protocol::{Command, VersionTrack};
+use framegen_launcher_core::status::AppStatus;
 
 use crate::app::{Dialog, LauncherUi};
 use crate::details_wide::fact_row;
@@ -64,7 +64,7 @@ impl LauncherUi {
     }
 
     /// The switch to the preferred format (Settings > "Install new apps as") that `entry`'s
-    /// installed copy can make now, as [`artcraft_launcher_core::format_switch::format_switch`]
+    /// installed copy can make now, as [`framegen_launcher_core::format_switch::format_switch`]
     /// decides: none while a job runs on it, or while it follows other than the latest release.
     pub(crate) fn format_switch(&self, entry: &AppEntry) -> Option<FormatSwitch> {
         // A pinned version or the nightly track installs only its own release, which the backend
@@ -73,7 +73,7 @@ impl LauncherUi {
         if !self.caps.manage_apps || entry.job.is_some() || !stable {
             return None;
         }
-        artcraft_launcher_core::format_switch::format_switch(
+        framegen_launcher_core::format_switch::format_switch(
             entry.app,
             entry.installed.as_ref()?,
             entry.release()?,

@@ -1,12 +1,12 @@
 //! Pure shared-mechanism/admission fixtures; no synthetic app is executed or signed here.
 #![allow(clippy::unwrap_used)] // Test setup and assertions only.
 use super::*;
-use artcraft_launcher_core::nightly::InstallChannel;
-use artcraft_launcher_core::{Arch, InstallSource, Os, PackageKind};
+use framegen_launcher_core::nightly::InstallChannel;
+use framegen_launcher_core::{Arch, InstallSource, Os, PackageKind};
 use std::path::Path;
 const APP: &str = "photocraft";
 fn isolated(name: &str) -> bool {
-    const KEY: &str = "ARTCRAFT_LIFECYCLE_REVIEW_ISOLATED";
+    const KEY: &str = "FRAMEGEN_LIFECYCLE_REVIEW_ISOLATED";
     if std::env::var(KEY).as_deref() == Ok(name) {
         return false;
     }

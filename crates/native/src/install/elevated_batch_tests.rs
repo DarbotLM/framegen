@@ -53,7 +53,7 @@ fn a_member_that_could_break_out_of_its_quotes_or_overflow_the_line_installs_alo
 /// #2079: the folder comes from the machine's registrations or not at all.
 #[test]
 fn the_folder_is_the_one_every_all_users_copy_is_in() {
-    let film = r"C:\Program Files\ArtCraft\FilmCraft";
+    let film = r"C:\Program Files\FrameGen\FilmCraft";
     assert_eq!(folder_of(&[]), None, "no all-users copy, so no folder");
     assert_eq!(folder_of(&[copy(Some(film)), copy(Some(&film.to_uppercase()))]), Some(Path::new(film)));
     let unconfirmed = Copy { confirmed: false, ..copy(Some(film)) };
@@ -64,7 +64,7 @@ fn the_folder_is_the_one_every_all_users_copy_is_in() {
 
 #[test]
 fn an_app_joins_only_when_the_helper_would_use_the_same_folder() {
-    let film = r"C:\Program Files\ArtCraft\FilmCraft";
+    let film = r"C:\Program Files\FrameGen\FilmCraft";
     let here = Some(Path::new(film));
     assert!(!agrees(&[], None) && !agrees(&[], here), "a new install goes by itself");
     assert!(agrees(&[copy(Some(film))], here));

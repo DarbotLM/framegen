@@ -145,7 +145,7 @@ impl LauncherUi {
 
     /// Puts the shortcuts of `apps` back as they were before their custom icons. Whether every
     /// one was put back; a failure is shown as a toast.
-    fn restore_app_shortcuts(&mut self, apps: &[&'static artcraft_launcher_core::CraftApp], host: &mut dyn Host) -> bool {
+    fn restore_app_shortcuts(&mut self, apps: &[&'static framegen_launcher_core::CraftApp], host: &mut dyn Host) -> bool {
         let mut failures = Vec::new();
         for app in apps {
             let location = self.entry(app.id).and_then(|entry| entry.installed.as_ref()).map(|installed| installed.location.clone());
@@ -173,11 +173,11 @@ impl LauncherUi {
     /// The card beside App icons, above the live preview: which apps take a custom icon.
     pub(crate) fn settings_app_icons_card(&mut self, ui: &mut Ui) {
         context_card(ui, tl!("Custom app icons"), 0.0, |ui| {
-            note(ui, tl!("ArtCraft apps only · Community apps keep their own icons"));
+            note(ui, tl!("FrameGen apps only · Community apps keep their own icons"));
         });
     }
 
-    /// One row per ArtCraft app: its icon, whether that icon is the person's own, and the buttons
+    /// One row per FrameGen app: its icon, whether that icon is the person's own, and the buttons
     /// that set, change or reset it. Community apps keep the icons they ship.
     pub(crate) fn settings_app_icons(&mut self, ui: &mut Ui, host: &mut dyn Host) {
         let t = Tokens::get(ui.ctx());
@@ -195,7 +195,7 @@ impl LauncherUi {
             // The same apps the Apps page lists: not ones hidden there, and not ones that only
             // have a Nightly build (they have no card to show the icon on).
             let listed = |this: &Self, entry: &crate::model::AppEntry| {
-                entry.app.kind == artcraft_launcher_core::catalog::AppKind::Official && this.in_filter(entry, crate::settings::Filter::All)
+                entry.app.kind == framegen_launcher_core::catalog::AppKind::Official && this.in_filter(entry, crate::settings::Filter::All)
             };
             let rows = self.entries.iter().filter(|entry| listed(self, entry)).count();
             // Rows that are over the list by a few points give them up, so the last one is whole.

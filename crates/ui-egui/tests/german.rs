@@ -1,18 +1,18 @@
 //! The German UI, in its own test binary: the UI language is process-wide, so it can't share one
-//! with the English UI tests. `ARTCRAFT_LAUNCHER_SNAPSHOTS=<dir>` also saves screenshots (run with
+//! with the English UI tests. `FRAMEGEN_LAUNCHER_SNAPSHOTS=<dir>` also saves screenshots (run with
 //! `-- --test-threads=1`).
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use artcraft_launcher_core::protocol::{Backend, Capabilities, Command, Event, JobPhase, LatestRelease, Origin, PausedDownload, Source};
-use artcraft_launcher_core::release::{Asset, Release};
-use artcraft_launcher_core::status::InstallSource;
-use artcraft_launcher_core::{Arch, Installed, Os, PackageKind, Platform, SUITE, version};
-use artcraft_launcher_ui_egui::settings::ViewMode;
-use artcraft_launcher_ui_egui::{Host, LauncherUi, Settings};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
+use framegen_launcher_core::protocol::{Backend, Capabilities, Command, Event, JobPhase, LatestRelease, Origin, PausedDownload, Source};
+use framegen_launcher_core::release::{Asset, Release};
+use framegen_launcher_core::status::InstallSource;
+use framegen_launcher_core::{Arch, Installed, Os, PackageKind, Platform, SUITE, version};
+use framegen_launcher_ui_egui::settings::ViewMode;
+use framegen_launcher_ui_egui::{Host, LauncherUi, Settings};
 
 const NOW: i64 = 1_791_500_000;
 
@@ -86,10 +86,10 @@ fn events() -> Vec<Event> {
         ev.push(Event::Latest {
             app: (*id).into(),
             latest: LatestRelease::Found(release(id, v, NOW - 86_400 - i as i64 * 600)),
-            from: Origin::ArtCraftApi,
+            from: Origin::FrameGenApi,
         });
     }
-    ev.push(Event::Latest { app: "soundcraft".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
+    ev.push(Event::Latest { app: "soundcraft".into(), latest: LatestRelease::None, from: Origin::FrameGenApi });
     let installed = [("photocraft", "0.4.1"), ("lightcraft", "0.4.0"), ("wordcraft", "0.3.0"), ("effectcraft", "0.5.0")];
     for app in &SUITE {
         let inst = installed.iter().find(|(id, _)| *id == app.id).map(|(_, v)| Installed {
@@ -117,7 +117,7 @@ fn harness_language(
     language: &str,
     extra: Vec<Event>,
 ) -> (Harness<'static, Option<LauncherUi>>, Rc<RefCell<Vec<Command>>>) {
-    artcraft_launcher_ui_egui::i18n::set_test_lang(artcraft_launcher_ui_egui::i18n::Lang::EN);
+    framegen_launcher_ui_egui::i18n::set_test_lang(framegen_launcher_ui_egui::i18n::Lang::EN);
     let sent = Rc::new(RefCell::new(Vec::new()));
     let sent2 = sent.clone();
     let mut events = events();
@@ -125,7 +125,7 @@ fn harness_language(
     let mut backend = Some(Fake { events, sent: sent2, manage, clock: Rc::new(Cell::new(NOW)) });
     let settings = Settings { view, notify: false, language: language.into(), ..Settings::default() };
     let harness = Harness::builder()
-        .with_context_setup(artcraft_launcher_ui_egui::framework::install_headless)
+        .with_context_setup(framegen_launcher_ui_egui::framework::install_headless)
         .with_size(egui::vec2(1180.0, 900.0))
         .with_theme(theme)
         .build_ui_state(
@@ -135,9 +135,9 @@ fn harness_language(
                 {
                     let mut s = settings.clone();
                     s.theme = if theme == egui::Theme::Dark {
-                        artcraft_launcher_ui_egui::theme::ThemeChoice::Dark
+                        framegen_launcher_ui_egui::theme::ThemeChoice::Dark
                     } else {
-                        artcraft_launcher_ui_egui::theme::ThemeChoice::Light
+                        framegen_launcher_ui_egui::theme::ThemeChoice::Light
                     };
                     *state = Some(LauncherUi::new(ui.ctx(), Box::new(b), s));
                 }
@@ -152,7 +152,7 @@ fn harness_language(
 }
 
 fn snapshot(h: &mut Harness<'_, Option<LauncherUi>>, name: &str) {
-    let Some(dir) = std::env::var_os("ARTCRAFT_LAUNCHER_SNAPSHOTS") else { return };
+    let Some(dir) = std::env::var_os("FRAMEGEN_LAUNCHER_SNAPSHOTS") else { return };
     let img = h.render().unwrap();
     img.save(std::path::Path::new(&dir).join(format!("{name}.png"))).unwrap();
 }
@@ -222,11 +222,11 @@ fn german_switches_persists_and_keeps_install_actions() {
         web.set_size(egui::vec2(width, 900.0));
         web.run_steps(6);
         for label in ["View", "Settings", "Check for updates"] {
-            let rect = web.get_by_label(artcraft_launcher_ui_egui::i18n::t(label)).rect();
+            let rect = web.get_by_label(framegen_launcher_ui_egui::i18n::t(label)).rect();
             assert!(rect.left() >= 0.0 && rect.right() <= width, "{width}: {label} {rect:?}");
         }
     }
-    for language in &artcraft_launcher_ui_egui::i18n::LANGUAGES {
+    for language in &framegen_launcher_ui_egui::i18n::LANGUAGES {
         main_buttons_fit_the_narrowest_window(language.code);
     }
     a_table_update_keeps_open_and_update_clear_of_the_menu();
@@ -241,8 +241,8 @@ fn german_switches_persists_and_keeps_install_actions() {
 /// labels of `language`, its two cells stay joined and every part stays inside the preview. The
 /// keyboard works the samples, and they save nothing and start nothing.
 fn the_live_previews_parts_hold_in_a_narrow_window_at_the_largest_text_size(language: &str, width: f32) {
-    use artcraft_launcher_ui_egui::i18n::t;
     use egui::accesskit::{Role, Toggled};
+    use framegen_launcher_ui_egui::i18n::t;
     type H = Harness<'static, Option<LauncherUi>>;
     let (mut h, sent) = harness_language(ViewMode::Grid, egui::Theme::Dark, true, language, Vec::new());
     h.set_size(egui::vec2(width, 1400.0));
@@ -329,7 +329,7 @@ fn the_live_previews_parts_hold_in_a_narrow_window_at_the_largest_text_size(lang
 /// At the largest Text size, on narrow and wide Classic cards, with German's longer labels: the
 /// download size and the date are whole, inside the card and above its row of actions.
 fn classic_cards_show_every_part_at_the_largest_text_size() {
-    use artcraft_launcher_ui_egui::{card_style::CardLook, i18n::t, settings::IconSize};
+    use framegen_launcher_ui_egui::{card_style::CardLook, i18n::t, settings::IconSize};
     let (mut h, _) = harness_language(ViewMode::Grid, egui::Theme::Dark, true, "de", Vec::new());
     h.run_steps(4);
     h.get_by_label(t("Settings")).click();
@@ -422,7 +422,7 @@ fn main_button_in_line(h: &Harness<'static, Option<LauncherUi>>, menu: egui::Rec
 /// At the launcher's narrowest, no main button crowds out the `⋯` menu or leaves the window (#956):
 /// a kept update, a kept install and a plain update, in both views, whichever label `language` has.
 fn main_buttons_fit_the_narrowest_window(language: &str) {
-    use artcraft_launcher_ui_egui::i18n::{fmt, t};
+    use framegen_launcher_ui_egui::i18n::{fmt, t};
     for view in [ViewMode::Table, ViewMode::Grid] {
         let kept = ["photocraft", "vectorcraft"].map(|app| Event::ReadyToInstall { app: app.into(), ready: true });
         let (mut h, _) = harness_language(view, egui::Theme::Dark, true, language, kept.into());

@@ -7,6 +7,7 @@ mod design;
 mod icns;
 mod ico;
 mod local;
+mod parity_bench;
 mod version;
 
 use std::path::{Path, PathBuf};
@@ -17,6 +18,8 @@ usage: cargo xtask <command>
 
 commands:
   ci              fmt --check, clippy -D warnings, test, wasm (stops at first failure)
+  parity-bench <release.json> <owner/repo> <stem> <iterations>
+                  benchmark release parsing and native asset selection
   design-verify <handoff> <output>
                   render each handoff route and compare with its reference PNG
   wasm            cargo check --target wasm32-unknown-unknown for the wasm-safe crates
@@ -33,13 +36,14 @@ commands:
 
 /// Packages that must build for wasm32-unknown-unknown: the pure core and the web app (which
 /// pulls in the shared egui UI).
-const WASM_PACKAGES: &[&str] = &["artcraft-launcher-core", "artcraft-launcher-web"];
+const WASM_PACKAGES: &[&str] = &["framegen-launcher-core", "framegen-launcher-web"];
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let rest: Vec<&str> = args.iter().skip(1).map(String::as_str).collect();
     let result = match args.first().map(String::as_str) {
         Some("design-verify") => design::run(&rest),
+        Some("parity-bench") => parity_bench::run(&rest),
         Some("ci") => cmd_ci(),
         Some("wasm") => cmd_wasm(),
         Some("version") => version::run(&root(), &rest),

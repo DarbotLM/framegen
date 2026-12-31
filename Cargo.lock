@@ -320,143 +320,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "artcraft-launcher"
-version = "0.21.3"
-dependencies = [
- "artcraft-launcher-core",
- "artcraft-launcher-native",
- "artcraft-launcher-ui-egui",
- "eframe",
- "egui",
- "env_logger",
- "image",
- "jiff",
- "log",
- "notify-rust",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "rfd",
- "ron",
- "serde",
- "serde_json",
- "tempfile",
- "tray-icon",
- "winreg",
- "winresource",
- "zbus",
-]
-
-[[package]]
-name = "artcraft-launcher-core"
-version = "0.21.3"
-dependencies = [
- "base64 0.22.1",
- "ed25519-dalek 2.2.0",
- "jiff",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "toml 1.1.8+spec-1.1.0",
- "ureq",
-]
-
-[[package]]
-name = "artcraft-launcher-helper"
-version = "0.21.3"
-dependencies = [
- "artcraft-launcher-native",
- "log",
- "sha2 0.10.9",
- "windows-sys 0.61.2",
- "winresource",
-]
-
-[[package]]
-name = "artcraft-launcher-mcp"
-version = "0.21.3"
-dependencies = [
- "craft-ai-mcp",
-]
-
-[[package]]
-name = "artcraft-launcher-native"
-version = "0.21.3"
-dependencies = [
- "artcraft-launcher-core",
- "craft-ai-agents",
- "craft-ai-core",
- "craft-flags",
- "craft-nightly",
- "craft-update",
- "dirs 6.0.0",
- "dunce",
- "flate2",
- "getrandom 0.3.4",
- "log",
- "mslnk",
- "objc2-foundation 0.3.2",
- "plist",
- "rustix 1.1.6",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tar",
- "tempfile",
- "ureq",
- "verifysign",
- "winreg",
- "winsafe",
- "zip",
-]
-
-[[package]]
-name = "artcraft-launcher-ui-egui"
-version = "0.21.3"
-dependencies = [
- "artcraft-launcher-core",
- "artcraft-launcher-native",
- "craft-font-manager",
- "craft-font-store",
- "craft-host",
- "craft-i18n",
- "craft-theme",
- "craft-theme-store",
- "craft-ui",
- "craft-window",
- "egui",
- "egui_extras",
- "egui_kittest",
- "epaint_default_fonts",
- "image",
- "jiff",
- "js-sys",
- "log",
- "serde",
- "serde_json",
- "skrifa 0.44.0",
- "sys-locale",
- "wasm-bindgen",
-]
-
-[[package]]
-name = "artcraft-launcher-web"
-version = "0.21.3"
-dependencies = [
- "artcraft-launcher-core",
- "artcraft-launcher-ui-egui",
- "eframe",
- "egui",
- "js-sys",
- "log",
- "serde_json",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
-]
-
-[[package]]
 name = "as-raw-xcb-connection"
 version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2880,6 +2743,143 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
 dependencies = [
  "percent-encoding",
+]
+
+[[package]]
+name = "framegen-launcher"
+version = "0.21.3"
+dependencies = [
+ "eframe",
+ "egui",
+ "env_logger",
+ "framegen-launcher-core",
+ "framegen-launcher-native",
+ "framegen-launcher-ui-egui",
+ "image",
+ "jiff",
+ "log",
+ "notify-rust",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "rfd",
+ "ron",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tray-icon",
+ "winreg",
+ "winresource",
+ "zbus",
+]
+
+[[package]]
+name = "framegen-launcher-core"
+version = "0.21.3"
+dependencies = [
+ "base64 0.22.1",
+ "ed25519-dalek 2.2.0",
+ "jiff",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "toml 1.1.8+spec-1.1.0",
+ "ureq",
+]
+
+[[package]]
+name = "framegen-launcher-helper"
+version = "0.21.3"
+dependencies = [
+ "framegen-launcher-native",
+ "log",
+ "sha2 0.10.9",
+ "windows-sys 0.61.2",
+ "winresource",
+]
+
+[[package]]
+name = "framegen-launcher-mcp"
+version = "0.21.3"
+dependencies = [
+ "craft-ai-mcp",
+]
+
+[[package]]
+name = "framegen-launcher-native"
+version = "0.21.3"
+dependencies = [
+ "craft-ai-agents",
+ "craft-ai-core",
+ "craft-flags",
+ "craft-nightly",
+ "craft-update",
+ "dirs 6.0.0",
+ "dunce",
+ "flate2",
+ "framegen-launcher-core",
+ "getrandom 0.3.4",
+ "log",
+ "mslnk",
+ "objc2-foundation 0.3.2",
+ "plist",
+ "rustix 1.1.6",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tar",
+ "tempfile",
+ "ureq",
+ "verifysign",
+ "winreg",
+ "winsafe",
+ "zip",
+]
+
+[[package]]
+name = "framegen-launcher-ui-egui"
+version = "0.21.3"
+dependencies = [
+ "craft-font-manager",
+ "craft-font-store",
+ "craft-host",
+ "craft-i18n",
+ "craft-theme",
+ "craft-theme-store",
+ "craft-ui",
+ "craft-window",
+ "egui",
+ "egui_extras",
+ "egui_kittest",
+ "epaint_default_fonts",
+ "framegen-launcher-core",
+ "framegen-launcher-native",
+ "image",
+ "jiff",
+ "js-sys",
+ "log",
+ "serde",
+ "serde_json",
+ "skrifa 0.44.0",
+ "sys-locale",
+ "wasm-bindgen",
+]
+
+[[package]]
+name = "framegen-launcher-web"
+version = "0.21.3"
+dependencies = [
+ "eframe",
+ "egui",
+ "framegen-launcher-core",
+ "framegen-launcher-ui-egui",
+ "js-sys",
+ "log",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
 ]
 
 [[package]]
@@ -8356,6 +8356,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 name = "xtask"
 version = "0.21.3"
 dependencies = [
+ "framegen-launcher-core",
  "image",
  "jiff",
  "semver",

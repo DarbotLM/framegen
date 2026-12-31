@@ -28,7 +28,7 @@ const WARM_UP_AFTER_SECS: f64 = 2.0;
 
 /// The suite's font preview server, used while neither `CRAFT_FONT_PREVIEW_URL` nor the user sets
 /// one. The store keeps it as the host's default and never saves it as the user's choice.
-const DEFAULT_PREVIEW_SERVICE: &str = "https://fonts.artcraft.build";
+const DEFAULT_PREVIEW_SERVICE: &str = "https://fonts.framegen.build";
 
 /// The preview settings in Settings, as shown and typed.
 struct PreviewField {
@@ -57,7 +57,7 @@ pub fn font_store_folder() -> Option<std::path::PathBuf> {
 }
 
 /// Whether this process runs inside the Flatpak sandbox: `/.flatpak-info`, as
-/// `artcraft_launcher_native::process::in_sandbox` checks, never `$FLATPAK_ID`, which a Flatpak
+/// `framegen_launcher_native::process::in_sandbox` checks, never `$FLATPAK_ID`, which a Flatpak
 /// IDE leaks into host processes. This crate can't call native outside its tests.
 fn in_flatpak() -> bool {
     std::path::Path::new("/.flatpak-info").exists()

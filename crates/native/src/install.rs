@@ -4,8 +4,8 @@
 //!
 //! - macOS: the signed `.app` from the release DMG into `/Applications`.
 //! - Windows: the release MSI (Windows Installer), for the current user into
-//!   `%LOCALAPPDATA%\Programs\ArtCraft\<App>` by default. An update keeps the installed copy's folder
-//!   and scope (per-machine copies stay in `C:\Program Files\ArtCraft\<App>`).
+//!   `%LOCALAPPDATA%\Programs\FrameGen\<App>` by default. An update keeps the installed copy's folder
+//!   and scope (per-machine copies stay in `C:\Program Files\FrameGen\<App>`).
 //! - Linux: the distro's own package (`.deb` through apt on the Debian family, `.rpm` through
 //!   dnf/zypper/rpm on the Fedora, Red Hat and SUSE families, read from `os-release`) with the
 //!   system's polkit password prompt; otherwise a Flatpak, otherwise an AppImage in
@@ -23,10 +23,10 @@
 
 use std::path::{Path, PathBuf};
 
-use artcraft_launcher_core::Arch;
-use artcraft_launcher_core::protocol::{CANCELLED, INSTALL_CANCELLED, InstallLocations, JobPhase};
-use artcraft_launcher_core::release::{self, Asset, Release};
-use artcraft_launcher_core::{CraftApp, InstallSource, Installed, PackageKind, version};
+use framegen_launcher_core::Arch;
+use framegen_launcher_core::protocol::{CANCELLED, INSTALL_CANCELLED, InstallLocations, JobPhase};
+use framegen_launcher_core::release::{self, Asset, Release};
+use framegen_launcher_core::{CraftApp, InstallSource, Installed, PackageKind, version};
 
 use crate::http::{Http, Stop, Transfer};
 use crate::manifest::Record;
@@ -232,7 +232,7 @@ struct InstallRequest<'a> {
     kind: PackageKind,
     existing: Option<&'a Installed>,
     previous: Option<&'a Record>,
-    signature: Option<&'a artcraft_launcher_core::nightly::Download>,
+    signature: Option<&'a framegen_launcher_core::nightly::Download>,
     /// Asked after the download turn, before any package request (Nightly only).
     still_selected: Option<&'a dyn Fn() -> Result<(), String>>,
 }
@@ -440,7 +440,7 @@ fn install_at_with_profile(
         // No team to check the signature against: refuse rather than install it unchecked.
         #[cfg(target_os = "macos")]
         PackageKind::Dmg if app.mac_team.is_none() => {
-            Err("ArtCraft Launcher has no macOS signing team recorded for this app, so it wasn't installed here".into())
+            Err("FrameGen Launcher has no macOS signing team recorded for this app, so it wasn't installed here".into())
         }
         #[cfg(target_os = "macos")]
         PackageKind::Dmg => macos::install_dmg(
@@ -592,7 +592,7 @@ pub(crate) fn bind_artifact_version(app: &CraftApp, release: &Release, asset: &A
     // The version in the asset filename (`<stem>-<version>-<os>-<arch>.<ext>`), when it carries one.
     let stems: Vec<&str> = app.stems().collect();
     if let Some(release_version) = release_version
-        && let Some(parsed) = artcraft_launcher_core::platform::parse_asset_name(&asset.name, &stems)
+        && let Some(parsed) = framegen_launcher_core::platform::parse_asset_name(&asset.name, &stems)
         && version::parse(&parsed.version).as_ref() != Some(release_version)
     {
         return Err(mismatch());
@@ -693,7 +693,7 @@ fn destination(
 
 /// The folder a new install goes inside when the person hasn't chosen one, so the UI can show
 /// that folder instead of only saying "System default". The answer follows the package: a
-/// Windows MSI installs for everyone into `Program Files\ArtCraft\<App>`, and a 32-bit package
+/// Windows MSI installs for everyone into `Program Files\FrameGen\<App>`, and a 32-bit package
 /// into the 32-bit Program Files, so `arch` is the package's architecture when the release names
 /// one and `None` (the release is unknown) answers nothing. A portable ZIP unpacks into the
 /// launcher's own `apps` folder. A macOS app goes wherever the installer would put it
@@ -706,9 +706,9 @@ pub fn default_folder(kind: PackageKind, arch: Option<Arch>, paths: &Paths) -> O
         match kind {
             PackageKind::Msi => match arch {
                 Some(Arch::X86) => {
-                    Some(PathBuf::from(std::env::var_os("ProgramFiles(x86)").or_else(|| std::env::var_os("ProgramFiles"))?).join("ArtCraft"))
+                    Some(PathBuf::from(std::env::var_os("ProgramFiles(x86)").or_else(|| std::env::var_os("ProgramFiles"))?).join("FrameGen"))
                 }
-                Some(_) => Some(PathBuf::from(std::env::var_os("ProgramFiles")?).join("ArtCraft")),
+                Some(_) => Some(PathBuf::from(std::env::var_os("ProgramFiles")?).join("FrameGen")),
                 None => None,
             },
             PackageKind::PortableZip => Some(paths.apps()),
@@ -754,7 +754,7 @@ fn selected_folder(folder: &str, writable: bool) -> Result<PathBuf, String> {
 /// Creates and removes a scratch file in `dir`, the way a real write would be refused.
 fn write_probe(dir: &Path) -> std::io::Result<()> {
     let probe = dir.join(format!(
-        ".artcraft-launcher-write-test-{}-{}",
+        ".framegen-launcher-write-test-{}-{}",
         std::process::id(),
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos())
     ));
@@ -1341,7 +1341,7 @@ fn prepare_home(home: &Path) {
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 fn staging_dir(dir: &Path) -> Result<tempfile::TempDir, String> {
     tempfile::Builder::new()
-        .prefix(".artcraft-launcher-")
+        .prefix(".framegen-launcher-")
         .tempdir_in(dir)
         .map_err(|e| format!("couldn't create a staging folder in {} ({e})", dir.display()))
 }
@@ -1358,7 +1358,7 @@ fn swap_into_place_via(staged: &Path, dest: &Path, rename: impl Fn(&Path, &Path)
     let backup = if dest.exists() {
         let parent = dest.parent().ok_or("the installed app has no parent folder")?;
         let backup = tempfile::Builder::new()
-            .prefix(".artcraft-launcher-backup-")
+            .prefix(".framegen-launcher-backup-")
             .tempdir_in(parent)
             .map_err(|e| format!("couldn't create a backup folder in {} ({e})", parent.display()))?;
         rename(dest, &backup.path().join("old")).map_err(|e| format!("couldn't move the old copy aside ({e})"))?;
@@ -1510,7 +1510,7 @@ fn turn<'a>(phase: &'a mut dyn FnMut(JobPhase), working: JobPhase) -> impl FnMut
 /// For [`INSTALLER`]: whether the user cancelled the job while it waits.
 #[cfg(any(target_os = "linux", windows))]
 fn cancelled(stop: &Stop) -> impl Fn() -> bool + '_ {
-    || stop.check().is_err_and(|e| e == artcraft_launcher_core::protocol::CANCELLED)
+    || stop.check().is_err_and(|e| e == framegen_launcher_core::protocol::CANCELLED)
 }
 
 #[cfg(target_os = "linux")]
@@ -1518,8 +1518,8 @@ pub(crate) mod linux {
     use std::ffi::{OsStr, OsString};
     use std::os::unix::fs::PermissionsExt;
 
-    use artcraft_launcher_core::distro;
-    use artcraft_launcher_core::protocol::CANCELLED;
+    use framegen_launcher_core::distro;
+    use framegen_launcher_core::protocol::CANCELLED;
 
     use super::{
         CraftApp, INSTALLER, InstallSource, Installed, JobPhase, PackageKind, Path, PathBuf, Paths, Record, SHARED_CALL, SYSTEM_BIN_DIRS, Stop,
@@ -1908,7 +1908,7 @@ pub(crate) mod linux {
         }
     }
 
-    /// Configure signature verification for a bundle-created ArtCraft OCI origin.
+    /// Configure signature verification for a bundle-created FrameGen OCI origin.
     pub fn configure_bundle_lookaside(app: &CraftApp, installation: Option<&str>) {
         let scope = installation.map_or_else(|| "--user".to_string(), |name| crate::packages::flatpak_scope(Some(name)));
         let id = app.bundle_id();
@@ -1922,10 +1922,10 @@ pub(crate) mod linux {
         else {
             return;
         };
-        if !crate::packages::is_artcraft_remote(origin, &remotes) {
+        if !crate::packages::is_framegen_remote(origin, &remotes) {
             return;
         }
-        let lookaside = format!("--signature-lookaside={}", crate::packages::ARTCRAFT_SIGNATURE_LOOKASIDE);
+        let lookaside = format!("--signature-lookaside={}", crate::packages::FRAMEGEN_SIGNATURE_LOOKASIDE);
         if process::capture_flatpak(&["remote-modify", &scope, &lookaside, origin], std::time::Duration::from_secs(10)).is_none() {
             log::warn!("Could not configure the Flatpak signature lookaside for {origin}");
         }
@@ -1958,14 +1958,14 @@ pub(crate) mod linux {
         };
         let update = ["update", &scope_arg, "-y", "--noninteractive", id];
         let mut output = flatpak(&update)?;
-        // A signed bundle's origin can't carry the ArtCraft OCI signature lookaside, so its first
+        // A signed bundle's origin can't carry the FrameGen OCI signature lookaside, so its first
         // update from the repository finds no signature: add the lookaside once and retry.
         if !output.status.success()
             && let Some(origin) = origin
             && let Some(remotes) = process::capture_flatpak(&["remotes", &scope_arg, "--columns=name,url"], std::time::Duration::from_secs(10))
             && crate::packages::needs_signature_lookaside(&String::from_utf8_lossy(&output.stderr), origin, &remotes)
         {
-            let lookaside = format!("--signature-lookaside={}", crate::packages::ARTCRAFT_SIGNATURE_LOOKASIDE);
+            let lookaside = format!("--signature-lookaside={}", crate::packages::FRAMEGEN_SIGNATURE_LOOKASIDE);
             if flatpak(&["remote-modify", &scope_arg, &lookaside, origin])?.status.success() {
                 output = flatpak(&update)?;
             }
@@ -2024,7 +2024,7 @@ pub(crate) mod linux {
         let dest = dir.join(name);
         let ours = previous.is_some_and(|r| r.kind == PackageKind::AppImage && r.path == dest);
         if std::fs::symlink_metadata(&dest).is_ok_and(|m| m.is_dir() || !(replace || ours && m.is_file())) {
-            return Err(format!("{} already exists and wasn't installed by ArtCraft Launcher", dest.display()));
+            return Err(format!("{} already exists and wasn't installed by FrameGen Launcher", dest.display()));
         }
         let staging = super::staging_dir(&dir)?;
         let partial = staging.path().join(name);
@@ -2191,7 +2191,7 @@ pub(crate) mod linux {
 
     /// The app's 128 px icon, as bundled in `assets/app-icons`.
     fn icon_png(app: &CraftApp) -> Option<&'static [u8]> {
-        artcraft_launcher_core::catalog::app_icon_png(app.id)
+        framegen_launcher_core::catalog::app_icon_png(app.id)
     }
 
     fn desktop_path(data: &Path, app: &CraftApp) -> PathBuf {
@@ -2395,7 +2395,7 @@ pub(crate) mod macos_verify;
 pub mod macos {
     use std::time::Duration;
 
-    use artcraft_launcher_core::version::Version;
+    use framegen_launcher_core::version::Version;
 
     use super::{CraftApp, InstallSource, Installed, Path, PathBuf, Paths, Release, process, swap_into_place};
 
@@ -2527,13 +2527,13 @@ pub mod macos {
         if let Some(approved) = approved_replace
             && dest != approved
         {
-            return Err(format!("{} already exists and wasn't installed by ArtCraft Launcher", dest.display()));
+            return Err(format!("{} already exists and wasn't installed by FrameGen Launcher", dest.display()));
         }
         if approved_replace.is_none_or(|approved| approved != dest)
             && std::fs::symlink_metadata(&dest).is_ok()
             && (std::fs::symlink_metadata(&dest).is_ok_and(|m| m.file_type().is_symlink()) || crate::detect::macos::read_bundle(app, &dest).is_none())
         {
-            return Err(format!("{} already exists and wasn't installed by ArtCraft Launcher", dest.display()));
+            return Err(format!("{} already exists and wasn't installed by FrameGen Launcher", dest.display()));
         }
         let staging = super::staging_dir(&dir)?;
         let staged = staging.path().join(&bundle);
@@ -2789,7 +2789,7 @@ pub(crate) mod freebsd {
     // pkg can execute install scripts as root. Read the download as the desktop user and
     // verify the copy in a root-owned temporary directory before handing it to pkg.
     const INSTALL_PACKAGE: &str = r#"set -eu
-dir=$(/usr/bin/mktemp -d /var/tmp/artcraft-pkg.XXXXXXXX)
+dir=$(/usr/bin/mktemp -d /var/tmp/framegen-pkg.XXXXXXXX)
 trap '/bin/rm -rf "$dir"' EXIT
 file="$dir/app.pkg"
 /bin/cat > "$file"
@@ -3037,7 +3037,7 @@ pub(crate) fn msi_path(msi: &Path) -> Result<PathBuf, String> {
 
 #[cfg(windows)]
 pub mod windows {
-    use artcraft_launcher_core::protocol::CANCELLED;
+    use framegen_launcher_core::protocol::CANCELLED;
 
     use super::{
         CraftApp, INSTALLER, JobPhase, MsiScope, Path, PathBuf, Stop, cancelled, elevated, explain, held, msi_command, msi_downgrade,
@@ -3508,7 +3508,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn an_update_takes_the_folder_only_from_the_records_own_scope() {
-        let folder = Some(PathBuf::from(r"C:\Users\a\AppData\Local\Programs\ArtCraft\DeckCraft"));
+        let folder = Some(PathBuf::from(r"C:\Users\a\AppData\Local\Programs\FrameGen\DeckCraft"));
         assert_eq!(keep_if_in_scope(folder.clone(), true), folder);
         assert_eq!(keep_if_in_scope(folder, false), None);
         assert_eq!(keep_if_in_scope(None, true), None);
@@ -3517,10 +3517,10 @@ mod tests {
     /// The default folder shown in the UI is the one a fresh install really uses.
     #[cfg(windows)]
     #[test]
-    fn the_default_folder_is_the_artcraft_suite_folder_in_program_files() {
+    fn the_default_folder_is_the_framegen_suite_folder_in_program_files() {
         let paths = Paths::under(std::path::Path::new(r"C:\scratch"));
         let program_files = std::env::var_os("ProgramFiles").map(PathBuf::from).unwrap();
-        assert_eq!(default_folder(PackageKind::Msi, Some(Arch::X64), &paths), Some(program_files.join("ArtCraft")));
+        assert_eq!(default_folder(PackageKind::Msi, Some(Arch::X64), &paths), Some(program_files.join("FrameGen")));
         assert_eq!(default_folder(PackageKind::PortableZip, Some(Arch::X64), &paths), Some(paths.apps()));
         assert_eq!(default_folder(PackageKind::Dmg, Some(Arch::X64), &paths), None);
     }
@@ -3532,7 +3532,7 @@ mod tests {
     fn a_32_bit_package_uses_the_32_bit_program_files_and_an_unknown_architecture_answers_nothing() {
         let paths = Paths::under(std::path::Path::new(r"C:\scratch"));
         let x86 = std::env::var_os("ProgramFiles(x86)").or_else(|| std::env::var_os("ProgramFiles")).map(PathBuf::from).unwrap();
-        assert_eq!(default_folder(PackageKind::Msi, Some(Arch::X86), &paths), Some(x86.join("ArtCraft")));
+        assert_eq!(default_folder(PackageKind::Msi, Some(Arch::X86), &paths), Some(x86.join("FrameGen")));
         assert_eq!(default_folder(PackageKind::Msi, None, &paths), None);
     }
 
@@ -3569,7 +3569,7 @@ mod tests {
         let system = tempfile::tempdir().unwrap();
         let victim = tempfile::NamedTempFile::new().unwrap();
         std::fs::write(victim.path(), b"keep me").unwrap();
-        std::os::unix::fs::symlink(victim.path(), system.path().join(".artcraft-launcher-write-test")).unwrap();
+        std::os::unix::fs::symlink(victim.path(), system.path().join(".framegen-launcher-write-test")).unwrap();
         assert_eq!(mac_applications_dir(system.path(), None), Some(system.path().to_path_buf()));
         assert_eq!(std::fs::read(victim.path()).unwrap(), b"keep me");
     }
@@ -3794,16 +3794,16 @@ mod tests {
         let old = record("0.5.0", PackageKind::PortableZip, dir.path().join("photocraft/photocraft.exe"), vec![], false);
         assert_eq!(is_occupied(Some(&old)), None);
 
-        let studio = CraftApp { name: "ArtCraft Studio", former_names: &["ArtCraft"], mac_bundle_name: Some("ArtCraft"), ..*app };
-        let dmg_asset = Asset { name: "ArtCraft_0.41.1_universal.dmg".into(), ..Default::default() };
+        let studio = CraftApp { name: "FrameGen Studio", former_names: &["FrameGen"], mac_bundle_name: Some("FrameGen"), ..*app };
+        let dmg_asset = Asset { name: "FrameGen_0.41.1_universal.dmg".into(), ..Default::default() };
         assert_eq!(occupied(&studio, &dmg_asset, PackageKind::Dmg, None, None, &locations, &paths).unwrap(), None);
-        std::fs::create_dir(dir.path().join("ArtCraft.app")).unwrap();
-        assert_eq!(occupied(&studio, &dmg_asset, PackageKind::Dmg, None, None, &locations, &paths).unwrap(), Some(dir.path().join("ArtCraft.app")));
-        std::fs::remove_dir(dir.path().join("ArtCraft.app")).unwrap();
-        std::fs::create_dir(dir.path().join("ArtCraft Studio.app")).unwrap();
+        std::fs::create_dir(dir.path().join("FrameGen.app")).unwrap();
+        assert_eq!(occupied(&studio, &dmg_asset, PackageKind::Dmg, None, None, &locations, &paths).unwrap(), Some(dir.path().join("FrameGen.app")));
+        std::fs::remove_dir(dir.path().join("FrameGen.app")).unwrap();
+        std::fs::create_dir(dir.path().join("FrameGen Studio.app")).unwrap();
         assert_eq!(
             occupied(&studio, &dmg_asset, PackageKind::Dmg, None, None, &locations, &paths).unwrap(),
-            Some(dir.path().join("ArtCraft Studio.app"))
+            Some(dir.path().join("FrameGen Studio.app"))
         );
     }
 
@@ -5051,7 +5051,7 @@ mod tests {
             origin: None,
             installation: None,
         };
-        let app = artcraft_launcher_core::CraftApp::by_id("photocraft").unwrap();
+        let app = framegen_launcher_core::CraftApp::by_id("photocraft").unwrap();
         let available = available_kinds();
         if let Some(first) = available.first() {
             assert_eq!(choose_kinds(app, None, None, &[]).first(), Some(first));
@@ -5096,7 +5096,7 @@ mod tests {
             origin: None,
             installation: None,
         };
-        let app = artcraft_launcher_core::CraftApp::by_id("wordcraft").unwrap();
+        let app = framegen_launcher_core::CraftApp::by_id("wordcraft").unwrap();
         assert!(is_release_arch_package(app, &pacman("ai.storyteller.wordcraft")));
         for aur in ["wordcraft", "wordcraft-bin", "wordcraft-git"] {
             assert!(!is_release_arch_package(app, &pacman(aur)), "{aur}");
@@ -5107,7 +5107,7 @@ mod tests {
 
     #[test]
     fn arch_packages_from_a_repository_are_updated_with_the_system() {
-        let app = artcraft_launcher_core::CraftApp::by_id("wordcraft").unwrap();
+        let app = framegen_launcher_core::CraftApp::by_id("wordcraft").unwrap();
         let hint = pacman_update_hint(app, "wordcraft-bin", Some("omarchy"));
         assert!(hint.starts_with("WordCraft was installed from the omarchy repository or the AUR (wordcraft-bin)."));
         assert!(hint.ends_with("or sudo pacman -Syu"));
@@ -5132,7 +5132,7 @@ mod tests {
             origin: None,
             installation: None,
         };
-        let app = artcraft_launcher_core::CraftApp::by_id("filmcraft").unwrap();
+        let app = framegen_launcher_core::CraftApp::by_id("filmcraft").unwrap();
         let installed = pacman("filmcraft-bin");
         assert!(managed_elsewhere_with(app, &installed, false, |_| None).is_some());
         assert_eq!(choose_kinds_with(app, Some(&installed), None, &[], &[], false), Vec::<PackageKind>::new());
@@ -5141,11 +5141,11 @@ mod tests {
 
     #[test]
     fn a_macos_build_installs_only_when_its_team_is_known() {
-        let sc = artcraft_launcher_core::CraftApp::by_id("solidcraft").unwrap();
+        let sc = framegen_launcher_core::CraftApp::by_id("solidcraft").unwrap();
         assert_eq!(choose_kinds_with(sc, None, None, &[], &[PackageKind::Dmg], false), [PackageKind::Dmg]);
-        let unsigned = artcraft_launcher_core::CraftApp { mac_team: None, ..*sc };
+        let unsigned = framegen_launcher_core::CraftApp { mac_team: None, ..*sc };
         assert_eq!(choose_kinds_with(&unsigned, None, None, &[], &[PackageKind::Dmg], false), Vec::<PackageKind>::new());
-        let photo = artcraft_launcher_core::CraftApp::by_id("photocraft").unwrap();
+        let photo = framegen_launcher_core::CraftApp::by_id("photocraft").unwrap();
         assert_eq!(choose_kinds_with(photo, None, None, &[], &[PackageKind::Dmg], false), [PackageKind::Dmg]);
     }
 
@@ -5162,7 +5162,7 @@ mod tests {
             origin: None,
             installation: None,
         };
-        let sc = artcraft_launcher_core::CraftApp::by_id("solidcraft").unwrap();
+        let sc = framegen_launcher_core::CraftApp::by_id("solidcraft").unwrap();
         let old = flatpak("ai.storyteller.solvecraft");
         assert_eq!(former_flatpak(sc, Some(&old)), Some("ai.storyteller.solvecraft"));
         assert_eq!(former_flatpak(sc, Some(&flatpak("io.tangencylabs.solidcraft"))), None);
@@ -5183,7 +5183,7 @@ mod tests {
             origin: None,
             installation: None,
         };
-        let app = artcraft_launcher_core::CraftApp::by_id("filmcraft").unwrap();
+        let app = framegen_launcher_core::CraftApp::by_id("filmcraft").unwrap();
         let installed = pacman("ai.storyteller.filmcraft");
         assert_eq!(managed_elsewhere_with(app, &installed, false, |_| None), None);
         assert_eq!(choose_kinds_with(app, Some(&installed), None, &[], &[], true), vec![PackageKind::ArchPkg]);
@@ -5192,7 +5192,7 @@ mod tests {
 
     #[test]
     fn flatpark_flatpaks_are_externally_managed_and_not_updated_via_bundle() {
-        let app = artcraft_launcher_core::CraftApp::by_id("photocraft").unwrap();
+        let app = framegen_launcher_core::CraftApp::by_id("photocraft").unwrap();
         let flatpark_installed = Installed {
             version: version::parse("0.19.0"),
             source: InstallSource::Flatpak,
@@ -5245,7 +5245,7 @@ mod tests {
     #[test]
     #[cfg(target_os = "linux")]
     fn update_flatpak_app_respects_cancellation() {
-        let app = artcraft_launcher_core::CraftApp::by_id("photocraft").unwrap();
+        let app = framegen_launcher_core::CraftApp::by_id("photocraft").unwrap();
         let stop = Stop::default();
         stop.cancel();
         let mut phase = |_| ();
@@ -5254,7 +5254,7 @@ mod tests {
 
     #[test]
     fn unavailable_arch_package_not_selected_for_new_install() {
-        let app = artcraft_launcher_core::CraftApp::by_id("filmcraft").unwrap();
+        let app = framegen_launcher_core::CraftApp::by_id("filmcraft").unwrap();
         assert_eq!(choose_kinds_with(app, None, None, &[PackageKind::ArchPkg], &[], true), Vec::<PackageKind>::new());
         assert_eq!(choose_kinds_with(app, None, None, &[PackageKind::ArchPkg], &[], false), Vec::<PackageKind>::new());
         assert_eq!(choose_kinds_with(app, None, None, &[PackageKind::ArchPkg], &[PackageKind::ArchPkg], false), vec![PackageKind::ArchPkg]);
@@ -5447,11 +5447,11 @@ mod tests {
 
     #[cfg(target_os = "macos")]
     mod macos_checks {
-        use artcraft_launcher_core::{SUITE, version};
+        use framegen_launcher_core::{SUITE, version};
 
         use super::macos::{Expect, install_dmg, signed_by};
         use super::*;
-        use artcraft_launcher_core::catalog::ARTCRAFT_TEAM_ID as TEAM_ID;
+        use framegen_launcher_core::catalog::FRAMEGEN_TEAM_ID as TEAM_ID;
 
         fn photocraft() -> &'static CraftApp {
             SUITE.iter().find(|a| a.id == "photocraft").unwrap()
@@ -5650,7 +5650,7 @@ mod tests {
         }
 
         /// A real release passes. Run with `CRAFT_APP=/path/to/PhotoCraft.app cargo test -p
-        /// artcraft-launcher-native -- --ignored a_real_craft_app`.
+        /// framegen-launcher-native -- --ignored a_real_craft_app`.
         #[test]
         #[ignore = "needs a Craft App from a real release"]
         fn a_real_craft_app_carries_the_teams_signature() {
@@ -5734,7 +5734,7 @@ mod shared_selection_cleanup_tests {
     #[test]
     fn install_linux_nightly_package_persists_pending_op_on_commit_failure_and_clears_on_success() {
         let temp = tempfile::tempdir().unwrap();
-        let paths = Paths::under(&temp.path().canonicalize().unwrap()).for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
+        let paths = Paths::under(&temp.path().canonicalize().unwrap()).for_channel(framegen_launcher_core::nightly::InstallChannel::Nightly);
         let adapter = crate::nightly_profile::Adapter::PhotoCraftLinuxV1;
         let version = "1.0.0-nightly.20261120.1.1.gabcdefabcdef";
 

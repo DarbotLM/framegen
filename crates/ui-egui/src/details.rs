@@ -6,12 +6,12 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use artcraft_launcher_core::CraftApp;
+use framegen_launcher_core::CraftApp;
 
-use artcraft_launcher_core::details::AppDetails;
-use artcraft_launcher_core::platform::pick_asset;
-use artcraft_launcher_core::protocol::Command;
 use egui::{CornerRadius, Id, Margin, Order, Rect, RichText, Sense, Stroke, Ui, emath::easing, pos2, vec2};
+use framegen_launcher_core::details::AppDetails;
+use framegen_launcher_core::platform::pick_asset;
+use framegen_launcher_core::protocol::Command;
 
 use crate::app::LauncherUi;
 use crate::i18n::{current, tr_ctx};
@@ -54,7 +54,7 @@ struct ReleaseHistoryHeights {
     heights: Vec<Option<f32>>,
 }
 
-fn release_history_fingerprint(shown: &[&artcraft_launcher_core::release::Release]) -> u64 {
+fn release_history_fingerprint(shown: &[&framegen_launcher_core::release::Release]) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     shown.len().hash(&mut hasher);
@@ -66,7 +66,7 @@ fn release_history_fingerprint(shown: &[&artcraft_launcher_core::release::Releas
     hasher.finish()
 }
 
-fn release_history_layout_key(ui: &Ui, notes_zoom: f32, shown: &[&artcraft_launcher_core::release::Release]) -> ReleaseHistoryLayoutKey {
+fn release_history_layout_key(ui: &Ui, notes_zoom: f32, shown: &[&framegen_launcher_core::release::Release]) -> ReleaseHistoryLayoutKey {
     ReleaseHistoryLayoutKey {
         width: ui.available_width(),
         body_size: egui::TextStyle::Body.resolve(ui.style()).size,
@@ -87,7 +87,7 @@ fn release_history_heights_id(app_id: &str) -> Id {
     Id::unique(("details-release-history-heights", app_id))
 }
 
-fn render_release_section(ui: &mut Ui, idx: usize, release: &artcraft_launcher_core::release::Release, width: f32) -> Option<f32> {
+fn render_release_section(ui: &mut Ui, idx: usize, release: &framegen_launcher_core::release::Release, width: f32) -> Option<f32> {
     let section = ui.push_id((idx, &release.tag), |ui| {
         ui.set_width(width);
         ui.heading(&release.tag);
@@ -154,7 +154,7 @@ impl Picture {
         match result {
             // The backend already enforces the pixel budget; re-check here so bytes can never
             // reach egui's image loader (which allocates from the JPEG header) unvalidated.
-            Ok(bytes) if artcraft_launcher_core::details::screenshot_within_budget(&bytes) => {
+            Ok(bytes) if framegen_launcher_core::details::screenshot_within_budget(&bytes) => {
                 Self::Ready { uri: format!("bytes://screenshots/{app}/{key}.jpg"), bytes: bytes.into() }
             }
             Ok(_) => Self::Failed("the picture's dimensions are too large".into()),
@@ -480,7 +480,7 @@ impl LauncherUi {
         // An app whose nightlies install separately (the Nightly page) lists only its own
         // releases here, as its version dropdown does: the published list holds both.
         let separate = entry.app.has_separate_nightly_channel();
-        let shown: Vec<_> = releases.iter().filter(|r| !(separate && artcraft_launcher_core::release::separate_channel_nightly(r))).collect();
+        let shown: Vec<_> = releases.iter().filter(|r| !(separate && framegen_launcher_core::release::separate_channel_nightly(r))).collect();
         if shown.is_empty() {
             ui.label(tl!("No release published yet"));
             return;
@@ -872,10 +872,10 @@ fn arrow_button(ui: &mut Ui, rect: Rect, id: Id, left: bool, tip: &str, t: &Toke
 
 #[cfg(test)]
 mod tests {
-    use artcraft_launcher_core::protocol::{Backend, Capabilities, Command, Event};
-    use artcraft_launcher_core::release::Release;
-    use artcraft_launcher_core::version;
     use egui_kittest::kittest::Queryable;
+    use framegen_launcher_core::protocol::{Backend, Capabilities, Command, Event};
+    use framegen_launcher_core::release::Release;
+    use framegen_launcher_core::version;
 
     use super::*;
     use crate::app::Host;
@@ -893,7 +893,7 @@ mod tests {
         fn capabilities(&self) -> Capabilities {
             Capabilities { manage_apps: false, reveal_label: "Show", self_update: false, desktop_shortcuts: false }
         }
-        fn platform(&self) -> Option<artcraft_launcher_core::Platform> {
+        fn platform(&self) -> Option<framegen_launcher_core::Platform> {
             None
         }
         fn now(&self) -> i64 {

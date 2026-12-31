@@ -189,7 +189,7 @@ fn parse(notes: &str) -> ParsedNotes {
             Line::Bullet(text, link) => {
                 // The author's handle is noise in a list of what changed.
                 let text = text.rsplit_once(" by @").map_or(text, |(change, _)| change);
-                let link = link.filter(|u| artcraft_launcher_core::release::safe_web_link(u)).map(|url| {
+                let link = link.filter(|u| framegen_launcher_core::release::safe_web_link(u)).map(|url| {
                     let short = url.rsplit('/').next().map(|n| format!("#{n}"));
                     BulletLink { short, url: url.to_owned() }
                 });
@@ -378,7 +378,7 @@ fn fold_at(lines: &[Line<'_>]) -> Option<usize> {
 /// The address on a "**Full Changelog**: …" line, when it is a safe web link.
 fn full_changelog<'a>(line: &Line<'a>) -> Option<&'a str> {
     let Line::Text(text) = line else { return None };
-    text.strip_prefix("**Full Changelog**: ").map(str::trim).filter(|url| artcraft_launcher_core::release::safe_web_link(url))
+    text.strip_prefix("**Full Changelog**: ").map(str::trim).filter(|url| framegen_launcher_core::release::safe_web_link(url))
 }
 
 fn draw(ui: &mut Ui, block: &ParsedBlock, t: &Tokens, scale: f32) {

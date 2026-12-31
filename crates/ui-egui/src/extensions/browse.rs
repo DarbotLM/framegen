@@ -1,8 +1,8 @@
 //! The Craft app tiles of the Extensions storefront: one per Craft app that listings work with.
 //! Pressing a tile sets that filter, as the Filters popover does, so a tile changes nothing it
 //! cannot.
-use artcraft_launcher_core::extensions::Listing;
 use egui::Ui;
+use framegen_launcher_core::extensions::Listing;
 
 use super::Extensions;
 use crate::i18n::fmt;
@@ -71,7 +71,7 @@ pub(super) struct CachedAppTile {
 /// the results filter matches it. Pressing a tile keeps the filters that chose `visible`, so the
 /// count is what pressing it shows. Computed in a single pass over `visible`.
 pub(super) fn build_tiles(items: &[Listing], visible: &[usize]) -> Vec<CachedAppTile> {
-    let suite = artcraft_launcher_core::SUITE;
+    let suite = framegen_launcher_core::SUITE;
     let mut hits: Vec<(Option<&str>, usize, Option<usize>)> = vec![(None, 0, None); suite.len()];
     for (pos, &item_idx) in visible.iter().enumerate() {
         let Some(item) = items.get(item_idx) else {
@@ -125,7 +125,7 @@ impl Extensions {
 
 #[cfg(test)]
 mod tests {
-    use artcraft_launcher_core::extensions::Compatibility;
+    use framegen_launcher_core::extensions::Compatibility;
 
     use super::*;
 

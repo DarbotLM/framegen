@@ -8,4 +8,6 @@ builds/
 /dist
 /temp
 /craft-fonts
+/fsharp/**/bin/
+/fsharp/**/obj/
 result

@@ -1,5 +1,5 @@
 //! The release feed from the signed website catalog:
-//! `GET https://getartcraft.com/launcher-catalog.toml` and `.sig`.
+//! `GET https://getframegen.com/launcher-catalog.toml` and `.sig`.
 //!
 //! The website build statically generates each app's stable, prerelease, and nightly release
 //! metadata into `launcher-catalog.toml` and signs it with the pinned Ed25519 key, so the
@@ -129,7 +129,7 @@ impl Feed {
         let mut nightly_absences = BTreeMap::new();
         let mut seen = BTreeSet::new();
         if let Some(launcher) = doc.launcher {
-            let id = launcher.id.unwrap_or_else(|| "artcraft-launcher".into()).to_lowercase();
+            let id = launcher.id.unwrap_or_else(|| "framegen-launcher".into()).to_lowercase();
             seen.insert(id.clone());
             if let Some(entry) = launcher.releases.and_then(|r| r.into_feed_app(launcher.repo, generated_at)) {
                 apps.insert(id, entry);
@@ -185,7 +185,7 @@ impl Feed {
     }
 
     /// The repo to ask GitHub about for `app`, following the feed's repo renames. Always under
-    /// [`GITHUB_OWNER`]: the feed can move an app within ArtCraft's account, never out of it.
+    /// [`GITHUB_OWNER`]: the feed can move an app within FrameGen's account, never out of it.
     pub fn repo_for(&self, app: &CraftApp) -> String {
         let mut repo = app.repo.to_string();
         // Follow a chain of moves (a → b → c), without looping forever.
@@ -901,16 +901,16 @@ repo = "storytold/photocraft"
             r#"generated_at = "2026-10-09T13:00:00Z"
 
 [launcher]
-id = "artcraft-launcher"
-repo = "storytold/craft-launcher"
+id = "framegen-launcher"
+repo = "DarbotLM/framegen"
 [launcher.releases.stable]
 tag = "v0.20.4"
 version = "0.20.4"
-html_url = "https://github.com/storytold/craft-launcher/releases/tag/v0.20.4"
+html_url = "https://github.com/DarbotLM/framegen/releases/tag/v0.20.4"
 prerelease = false
 [[launcher.releases.stable.assets]]
-name = "artcraft-launcher-0.20.4-macos-universal.dmg"
-download_url = "https://github.com/storytold/craft-launcher/releases/download/v0.20.4/artcraft-launcher-0.20.4-macos-universal.dmg"
+name = "framegen-launcher-0.20.4-macos-universal.dmg"
+download_url = "https://github.com/DarbotLM/framegen/releases/download/v0.20.4/framegen-launcher-0.20.4-macos-universal.dmg"
 sha256 = "{HASH}"
 
 [[apps]]

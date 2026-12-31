@@ -1,18 +1,18 @@
-//! The header's ArtCraft logo, in the style chosen in Settings > Appearance.
+//! The header's FrameGen logo, in the style chosen in Settings > Appearance.
 //!
 //! Invariants: the Wordmark style paints the supplied brand files untinted. Every other style is
 //! painted from the white part files in `assets/logo-parts/`, which hold the supplied path data
 //! unchanged; nothing is redrawn, clipped or measured here. The logo keeps the brand's own colours
 //! whatever the theme: the blue of the "A" mark, and the black or the white of the wordmark,
 //! whichever stands out on the header. A theme recolours the header behind it, never the logo.
-//! The marks are ArtCraft trademarks (`docs/brand/LICENSE-brand.txt`).
+//! The marks are FrameGen trademarks (`docs/brand/LICENSE-brand.txt`).
 
 use egui::{Color32, Rect, Ui, Vec2, vec2};
 use serde::{Deserialize, Serialize};
 
 use crate::theme::Tokens;
 
-/// How the ArtCraft logo is drawn in the header.
+/// How the FrameGen logo is drawn in the header.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LogoStyle {
     /// The wordmark as supplied: black or white for the "A" and the letters.
@@ -51,8 +51,8 @@ impl LogoStyle {
 }
 
 /// The brand's colours, as the supplied files in `docs/brand/` draw them: the "A" mark's blue
-/// (`artcraft-mark.svg`), and the black and the white of the wordmark (`artcraft-logo.svg`,
-/// `artcraft-logo-white.svg`).
+/// (`framegen-mark.svg`), and the black and the white of the wordmark (`framegen-logo.svg`,
+/// `framegen-logo-white.svg`).
 const BRAND_BLUE: Color32 = Color32::from_rgb(0x4e, 0x7b, 0xfb);
 const BRAND_BLACK: Color32 = Color32::from_rgb(0x0b, 0x0b, 0x0c);
 const BRAND_WHITE: Color32 = Color32::from_rgb(0xf2, 0xf1, 0xee);
@@ -71,7 +71,7 @@ const TILE_MARK: f32 = 0.8;
 
 /// The room `style` takes. `compact` is the narrow header, where every style is the "A" alone.
 pub(crate) fn size(style: LogoStyle, compact: bool) -> Vec2 {
-    if style.has_letters() && !compact { vec2(WORDMARK_H * crate::icons::ARTCRAFT_LOGO_ASPECT, WORDMARK_H) } else { Vec2::splat(MARK) }
+    if style.has_letters() && !compact { vec2(WORDMARK_H * crate::icons::FRAMEGEN_LOGO_ASPECT, WORDMARK_H) } else { Vec2::splat(MARK) }
 }
 
 /// Paints `style` into `rect`, which is [`size`] for the same `style` and `compact`.
@@ -83,7 +83,7 @@ pub(crate) fn paint(ui: &Ui, style: LogoStyle, compact: bool, rect: Rect, t: &To
     let (mark, text) = match style {
         // As supplied, untinted: the wordmark that stands out on the header, or the blue "A" when narrow.
         LogoStyle::Wordmark => {
-            let source = if letters { crate::icons::artcraft_logo(white) } else { crate::icons::artcraft_mark() };
+            let source = if letters { crate::icons::framegen_logo(white) } else { crate::icons::framegen_mark() };
             egui::Image::new(source).paint_at(ui, rect);
             return;
         }

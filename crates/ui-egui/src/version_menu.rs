@@ -11,10 +11,10 @@
 //! - The Install button is reachable by keyboard: it stays while its row or the button has focus.
 //! - Nothing here installs by itself: the caller applies the returned [`MenuPick`].
 
-use artcraft_launcher_core::catalog::CraftApp;
-use artcraft_launcher_core::protocol::VersionTrack;
-use artcraft_launcher_core::release::{Release, is_nightly, separate_channel_nightly};
 use egui::{CornerRadius, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
+use framegen_launcher_core::catalog::CraftApp;
+use framegen_launcher_core::protocol::VersionTrack;
+use framegen_launcher_core::release::{Release, is_nightly, separate_channel_nightly};
 
 use crate::app::LauncherUi;
 use crate::model::AppEntry;
@@ -300,8 +300,8 @@ mod tests {
     use std::cell::Cell;
     use std::rc::Rc;
 
-    use artcraft_launcher_core::protocol::VersionTrack;
     use egui_kittest::kittest::Queryable;
+    use framegen_launcher_core::protocol::VersionTrack;
 
     use super::{MenuPick, Row, show_version_menu};
 

@@ -3,7 +3,7 @@
 //! Pure functions over the tools' text output, so they're tested on every platform; only Linux
 //! runs the tools (`detect::linux`).
 
-use artcraft_launcher_core::{CraftApp, InstallSource, version};
+use framegen_launcher_core::{CraftApp, InstallSource, version};
 
 /// One installed package that belongs to a Craft App.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -214,22 +214,22 @@ mod tests {
 
     #[test]
     fn an_ownership_search_names_only_a_line_that_owns_the_path() {
-        assert_eq!(parse_dpkg_search("art-craft: /usr/bin/artcraft\n", "/usr/bin/artcraft").as_deref(), Some("art-craft"));
-        assert_eq!(parse_dpkg_search("art-craft:amd64: /usr/bin/artcraft\n", "/usr/bin/artcraft").as_deref(), Some("art-craft"));
+        assert_eq!(parse_dpkg_search("art-craft: /usr/bin/framegen\n", "/usr/bin/framegen").as_deref(), Some("art-craft"));
+        assert_eq!(parse_dpkg_search("art-craft:amd64: /usr/bin/framegen\n", "/usr/bin/framegen").as_deref(), Some("art-craft"));
         // A diversion names the path without owning it — a package diversion says who, a local
         // one doesn't (dpkg 1.22.6 wording, as observed on Ubuntu 24.04).
-        assert_eq!(parse_dpkg_search("diversion by art-craft from: /usr/bin/artcraft\n", "/usr/bin/artcraft"), None);
+        assert_eq!(parse_dpkg_search("diversion by art-craft from: /usr/bin/framegen\n", "/usr/bin/framegen"), None);
         assert_eq!(
-            parse_dpkg_search("local diversion from: /usr/bin/artcraft\nlocal diversion to: /usr/bin/artcraft.real\n", "/usr/bin/artcraft.real"),
+            parse_dpkg_search("local diversion from: /usr/bin/framegen\nlocal diversion to: /usr/bin/framegen.real\n", "/usr/bin/framegen.real"),
             None
         );
-        assert_eq!(parse_dpkg_search("other: /usr/bin/other\n", "/usr/bin/artcraft"), None);
-        assert_eq!(parse_dpkg_search("", "/usr/bin/artcraft"), None);
+        assert_eq!(parse_dpkg_search("other: /usr/bin/other\n", "/usr/bin/framegen"), None);
+        assert_eq!(parse_dpkg_search("", "/usr/bin/framegen"), None);
         assert_eq!(parse_rpm_owner("art-craft|0.41.1-1.fc44\n"), Some(("art-craft".into(), "0.41.1-1.fc44".into())));
         assert_eq!(parse_rpm_owner("art-craft|\n"), None);
         assert_eq!(parse_rpm_owner(""), None);
-        assert_eq!(parse_pacman_owner("/usr/bin/artcraft is owned by art-craft 0.41.1-1\n"), Some(("art-craft".into(), "0.41.1-1".into())));
-        assert_eq!(parse_pacman_owner("error: No package owns /usr/bin/artcraft\n"), None);
+        assert_eq!(parse_pacman_owner("/usr/bin/framegen is owned by art-craft 0.41.1-1\n"), Some(("art-craft".into(), "0.41.1-1".into())));
+        assert_eq!(parse_pacman_owner("error: No package owns /usr/bin/framegen\n"), None);
     }
 
     #[test]
@@ -337,24 +337,24 @@ mod tests {
     }
 }
 
-/// Matches the OCI URL from https://getartcraft.com/artcraft-oci.flatpakrepo,
-/// independently of its local remote name (normally `artcraft-oci`).
-pub fn is_artcraft_remote(origin: &str, remotes: &str) -> bool {
+/// Matches the OCI URL from https://getframegen.com/framegen-oci.flatpakrepo,
+/// independently of its local remote name (normally `framegen-oci`).
+pub fn is_framegen_remote(origin: &str, remotes: &str) -> bool {
     remotes.lines().any(|line| {
         let Some((name, url)) = line.split_once('\t') else { return false };
         let url = url.trim().trim_end_matches('/');
-        name.trim() == origin && url == "oci+https://getartcraft.com"
+        name.trim() == origin && url == "oci+https://getframegen.com"
     })
 }
 
-/// Where Flatpak finds the ArtCraft OCI images' signatures (artcraft-oci.flatpakrepo's
+/// Where Flatpak finds the FrameGen OCI images' signatures (framegen-oci.flatpakrepo's
 /// `SignatureLookaside`), redirected to each release's `.oci.sig` asset.
-pub const ARTCRAFT_SIGNATURE_LOOKASIDE: &str = "https://getartcraft.com/signatures";
+pub const FRAMEGEN_SIGNATURE_LOOKASIDE: &str = "https://getframegen.com/signatures";
 
-/// Did an update fail only because `origin`, an ArtCraft OCI remote, has no signature lookaside
+/// Did an update fail only because `origin`, an FrameGen OCI remote, has no signature lookaside
 /// (a signed bundle's origin, which `flatpak build-bundle` can't give one)?
 pub fn needs_signature_lookaside(stderr: &str, origin: &str, remotes: &str) -> bool {
-    stderr.contains(&format!("{origin}: no valid signatures for ")) && is_artcraft_remote(origin, remotes)
+    stderr.contains(&format!("{origin}: no valid signatures for ")) && is_framegen_remote(origin, remotes)
 }
 
 #[cfg(test)]
@@ -362,27 +362,27 @@ mod remote_url_tests {
     use super::*;
     #[test]
     fn recognizes_custom_names_and_rejects_unrelated_urls() {
-        assert!(is_artcraft_remote("artcraft-oci", "artcraft-oci\toci+https://getartcraft.com\n"));
-        assert!(is_artcraft_remote("custom", "custom\toci+https://getartcraft.com/\n"));
+        assert!(is_framegen_remote("framegen-oci", "framegen-oci\toci+https://getframegen.com\n"));
+        assert!(is_framegen_remote("custom", "custom\toci+https://getframegen.com/\n"));
         for url in [
-            "oci+https://getartcraft.com.evil",
-            "oci+https://getartcraft.com/other",
-            "oci+http://getartcraft.com",
-            "https://getartcraft.com/linux",
-            "https://getartcraft.com/artcraft-oci.flatpakrepo",
-            "https://getartcraft.com",
+            "oci+https://getframegen.com.evil",
+            "oci+https://getframegen.com/other",
+            "oci+http://getframegen.com",
+            "https://getframegen.com/linux",
+            "https://getframegen.com/framegen-oci.flatpakrepo",
+            "https://getframegen.com",
         ] {
-            assert!(!is_artcraft_remote("custom", &format!("custom\t{url}")));
+            assert!(!is_framegen_remote("custom", &format!("custom\t{url}")));
         }
-        assert!(!is_artcraft_remote("other", "custom\toci+https://getartcraft.com"));
+        assert!(!is_framegen_remote("other", "custom\toci+https://getframegen.com"));
     }
 
     #[test]
-    fn only_an_artcraft_origin_missing_its_signatures_gets_the_lookaside() {
+    fn only_an_framegen_origin_missing_its_signatures_gets_the_lookaside() {
         // Flatpak 1.18's error for a verified OCI remote with no lookaside.
         let stderr = "error: Failed to update ai.storyteller.photocraft: photocraft-origin: no valid signatures for \
                       ghcr.io/storytold/photocraft@sha256:968d75c9d16d5f7d089775f14a3b418d72a4c70d86986811ee2dd818da956b92";
-        let remotes = "photocraft-origin\toci+https://getartcraft.com\nflathub\thttps://dl.flathub.org/repo/\n";
+        let remotes = "photocraft-origin\toci+https://getframegen.com\nflathub\thttps://dl.flathub.org/repo/\n";
         assert!(needs_signature_lookaside(stderr, "photocraft-origin", remotes));
         // Another remote, another origin's failure, or another error: leave the remote alone.
         assert!(!needs_signature_lookaside(stderr, "photocraft-origin", "photocraft-origin\thttps://example.org\n"));
@@ -391,10 +391,10 @@ mod remote_url_tests {
     }
 }
 
-/// A bundle origin permits replacement when its URL is empty or points at ArtCraft OCI.
+/// A bundle origin permits replacement when its URL is empty or points at FrameGen OCI.
 /// Missing rows are unknown, so preserve remote ownership conservatively.
 pub fn remote_manages_flatpak(origin: &str, remotes: &str) -> bool {
-    if origin.ends_with("-origin") && is_artcraft_remote(origin, remotes) {
+    if origin.ends_with("-origin") && is_framegen_remote(origin, remotes) {
         return false;
     }
     remotes
@@ -416,8 +416,8 @@ mod remote_ownership_tests {
     fn only_confirmed_empty_urls_allow_bundle_replacement() {
         assert!(!remote_manages_flatpak("app-origin", "app-origin\t\n"));
         assert!(remote_manages_flatpak("renamed", "renamed\thttps://example.org/repo\n"));
-        assert!(remote_manages_flatpak("renamed", "renamed\toci+https://getartcraft.com\n"));
-        assert!(!remote_manages_flatpak("app-origin", "app-origin\toci+https://getartcraft.com\n"));
+        assert!(remote_manages_flatpak("renamed", "renamed\toci+https://getframegen.com\n"));
+        assert!(!remote_manages_flatpak("app-origin", "app-origin\toci+https://getframegen.com\n"));
         assert!(remote_manages_flatpak("missing", "other\t\n"));
         assert!(!remote_manages_flatpak("app-origin", "app-origin"));
     }

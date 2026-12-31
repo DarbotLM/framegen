@@ -59,7 +59,7 @@ pub struct ListingDetails {
     /// [`Listing::cover_url`] turns it into an address the launcher fetches.
     #[serde(alias = "thumbnail_url")]
     pub cover_url: Option<String>,
-    /// craft.ing checked this publisher and vouches for it, though it is not ArtCraft's own.
+    /// craft.ing checked this publisher and vouches for it, though it is not FrameGen's own.
     pub vetted_partner: Option<bool>,
     /// How far craft.ing has checked the project ("unverified", ...), as craft.ing words it.
     pub verification_status: Option<String>,
@@ -288,7 +288,7 @@ mod tests {
             ("//example.org/a.png", None),
             ("/a/../b.png", None),
             ("/a.png?next=https://example.org", None),
-            ("/craft-apps/artcraft.svg", None),
+            ("/craft-apps/framegen.svg", None),
             ("/craft-apps/photocraft", None),
             ("/api/v1/project-images/image_1", Some("https://craft.ing/api/v1/project-images/image_1")),
             ("https://example.org/api/v1/project-images/image_1", None),
